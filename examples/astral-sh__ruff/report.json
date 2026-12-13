@@ -1,0 +1,153 @@
+{
+  "repo": "astral-sh/ruff",
+  "days": 30,
+  "generated": "2026-12-13T21:14:09+00:00",
+  "private_repo": false,
+  "runs_analysed": 243,
+  "total_billable_minutes": 8415,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [
+    "Skipped run 49113077341: jobs unavailable (502)."
+  ],
+  "totals": {
+    "observed": {
+      "minutes": 8,
+      "cost_usd_estimate": 0.44
+    },
+    "estimated": {
+      "minutes": 14.5,
+      "cost_usd_estimate": 0.09
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'cargo test'",
+      "workflow": ".github/workflows/ci.yaml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 7,
+      "cost_usd_estimate": 0.43,
+      "occurrences": 2,
+      "evidence": [
+        "2 commit(s) where 'cargo test' failed and then passed without code changes; usually failing in step 'Run tests'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yaml, job 'cargo test': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'all required checks passed'",
+      "workflow": ".github/workflows/ci.yaml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'all required checks passed' failed and then passed without code changes; usually failing in step 'Check required jobs passed'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yaml, job 'all required checks passed': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Check required jobs passed\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml'",
+      "workflow": ".github/workflows/publish-ty-playground.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 8.5,
+      "cost_usd_estimate": 0.05,
+      "occurrences": 110,
+      "evidence": [
+        "110 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/publish-ty-playground.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'prek' is written but almost never reused",
+      "workflow": "(cache key: prek)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 1.9,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 14,
+      "evidence": [
+        "14 of 18 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-prek-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-prek-\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused",
+      "workflow": "(cache key: codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 1.1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 8,
+      "evidence": [
+        "8 of 9 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused",
+      "workflow": "(cache key: codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 1.1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 8,
+      "evidence": [
+        "8 of 11 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused",
+      "workflow": "(cache key: codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 1.1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 8,
+      "evidence": [
+        "8 of 11 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6' is written but almost never reused",
+      "workflow": "(cache key: v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 0.8,
+      "cost_usd_estimate": 0.0,
+      "occurrences": 6,
+      "evidence": [
+        "6 of 7 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6-\n"
+    }
+  ]
+}

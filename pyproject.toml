@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actionwaste"
+version = "0.1.0"
+description = "Find wasted GitHub Actions minutes, with ready-to-paste fixes. Uses only the gh CLI."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+actionwaste = "actionwaste.cli:main"
+
+[tool.setuptools]
+packages = ["actionwaste"]

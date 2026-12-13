@@ -1,0 +1,22 @@
+{
+  "repo": "pallets/flask",
+  "days": 30,
+  "generated": "2026-12-13T21:13:55+00:00",
+  "private_repo": false,
+  "runs_analysed": 30,
+  "total_billable_minutes": 30,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    },
+    "estimated": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    }
+  },
+  "findings": []
+}

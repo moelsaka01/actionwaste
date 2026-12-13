@@ -1,0 +1,115 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/250
+  jobs 50/250
+  jobs 75/250
+  jobs 100/250
+  jobs 125/250
+  jobs 150/250
+  jobs 175/250
+  jobs 200/250
+  jobs 225/250
+  jobs 250/250
+Analysing ...
+Wrote examples\astral-sh__ruff\report.md and examples\astral-sh__ruff\report.json
+actionwaste: astral-sh/ruff  (last 30 days, 243 runs, 8,415 billable min)
+
+warning: Skipped run 49113077341: jobs unavailable (502).
+Observed waste :        8 min  ~$0.44 (estimate)
+Est. potential :     14.5 min  ~$0.09 (estimate, assumption-based)
+
+1. Flaky job 'cargo test'  [observed]
+   saves ~7 min (~$0.43 est.)  in .github/workflows/ci.yaml
+   2 commit(s) where 'cargo test' failed and then passed without code changes; usually failing in step 'Run tests'
+   fix:
+     # in .github/workflows/ci.yaml, job 'cargo test': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run tests
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'all required checks passed'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/ci.yaml
+   1 commit(s) where 'all required checks passed' failed and then passed without code changes; usually failing in step 'Check required jobs passed'
+   fix:
+     # in .github/workflows/ci.yaml, job 'all required checks passed': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Check required jobs passed
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml'  [estimated, confidence medium]
+   saves ~8.5 min (~$0.05 est.)  in .github/workflows/publish-ty-playground.yml
+   110 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache
+   fix:
+     # in .github/workflows/publish-ty-playground.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+4. Cache 'prek' is written but almost never reused  [estimated, confidence low]
+   saves ~1.9 min (~$0.01 est.)  in (cache key: prek)
+   14 of 18 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-prek-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-prek-
+
+5. Cache 'codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused  [estimated, confidence low]
+   saves ~1.1 min (~$0.01 est.)  in (cache key: codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)
+   8 of 9 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-
+
+6. Cache 'codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused  [estimated, confidence low]
+   saves ~1.1 min (~$0.01 est.)  in (cache key: codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)
+   8 of 11 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-
+
+7. Cache 'codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused  [estimated, confidence low]
+   saves ~1.1 min (~$0.01 est.)  in (cache key: codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1)
+   8 of 11 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1-
+
+8. Cache 'v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6' is written but almost never reused  [estimated, confidence low]
+   saves ~0.8 min (~$0.00 est.)  in (cache key: v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6)
+   6 of 7 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

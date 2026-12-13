@@ -1,0 +1,334 @@
+import json
+import subprocess
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fakeapi import ReplayApi
+from actionwaste import detectors as D, yamlscan as Y
+from actionwaste.cli import main
+from actionwaste.collect import Context, Data, Job, Run, Step, collect
+from actionwaste.ghapi import GhApi, RateLimited
+from actionwaste.pricing import FALLBACK_RATES, Pricing, load_pricing, parse_pricing_html, sku_for_labels
+from actionwaste.report import to_json, to_markdown, totals
+
+T0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+CI = ".github/workflows/ci.yml"
+_id = [1000]
+
+
+def nid():
+    _id[0] += 1
+    return _id[0]
+
+
+def job(run_id, start_min, dur_min, name="test", concl="success", attempt=1, steps=None, labels=("ubuntu-latest",)):
+    s = T0 + timedelta(minutes=start_min)
+    return Job(nid(), run_id, attempt, name, concl, s, s + timedelta(minutes=dur_min), list(labels), steps or [])
+
+
+def run(start_min, dur_min, event="push", branch="feat", sha=None, pr=None, concl="success", path=CI, jobs=None, attempt=1):
+    rid = nid()
+    r = Run(rid, 1, "CI", path, event, branch, sha or f"{rid:040x}", attempt,
+            T0 + timedelta(minutes=start_min), T0 + timedelta(minutes=start_min + dur_min), concl, pr)
+    r.jobs = jobs if jobs is not None else [job(rid, start_min, dur_min)]
+    return r
+
+
+class FakeCtx(Context):
+    def __init__(self, data, texts=None, files=None):
+        self.data, self._texts, self._f = data, texts or {}, files or {}
+
+    def workflow_text(self, path):
+        return self._texts.get(path)
+
+    def changed_files(self, r):
+        return self._f.get(r.id)
+
+
+class Detectors(unittest.TestCase):
+    def test_superseded_flags_overlapping_runs_and_gives_concurrency_yaml(self):
+        a = run(0, 10, sha="a" * 40)          # still running when b starts at minute 3
+        b = run(3, 10, sha="b" * 40)
+        data = Data("o/r", 30, runs=[a, b])
+        fs = D.superseded_runs(data, FakeCtx(data, {CI: "on: push\njobs: {}"}))
+        self.assertEqual(len(fs), 1)
+        f = fs[0]
+        self.assertEqual(f.minutes, 7)  # minutes 3..10 would have been cancelled
+        self.assertIn("cancel-in-progress", f.fix_yaml)
+        self.assertIn("concurrency:", f.fix_yaml)
+
+    def test_superseded_ignored_when_default_branch_or_already_cancelling(self):
+        main_runs = [run(0, 10, branch="main"), run(3, 10, branch="main")]
+        data = Data("o/r", 30, default_branch="main", runs=main_runs)
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+        runs = [run(0, 10), run(3, 10)]
+        data = Data("o/r", 30, runs=runs)
+        txt = "concurrency:\n  group: x\n  cancel-in-progress: true\n"
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data, {CI: txt})), [])
+
+    def test_sequential_runs_are_not_superseded(self):
+        data = Data("o/r", 30, runs=[run(0, 5), run(10, 5)])
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+
+    def test_flaky_failed_then_passed_same_commit(self):
+        sha = "c" * 40
+        fail_step = Step("Run tests", "failure", T0, T0 + timedelta(minutes=4))
+        r1 = run(0, 5, sha=sha, concl="failure", jobs=[])
+        r1.jobs = [job(r1.id, 0, 5, concl="failure", steps=[fail_step])]
+        r2 = run(10, 5, sha=sha)
+        data = Data("o/r", 30, runs=[r1, r2])
+        fs = D.flaky_jobs(data, FakeCtx(data))
+        self.assertEqual(len(fs), 1)
+        self.assertEqual(fs[0].minutes, 5)
+        self.assertIn("Run tests", fs[0].fix_yaml)
+        self.assertIn("retry", fs[0].fix_yaml)
+
+    def test_real_failure_that_never_passes_is_not_flaky(self):
+        r1 = run(0, 5, sha="d" * 40, concl="failure", jobs=[])
+        r1.jobs = [job(r1.id, 0, 5, concl="failure")]
+        data = Data("o/r", 30, runs=[r1])
+        self.assertEqual(D.flaky_jobs(data, FakeCtx(data)), [])
+
+    def test_flaky_via_rerun_attempts_in_one_run(self):
+        r = run(0, 12, sha="e" * 40, jobs=[])
+        r.jobs = [job(r.id, 0, 4, concl="failure", attempt=1), job(r.id, 6, 4, attempt=2)]
+        data = Data("o/r", 30, runs=[r])
+        fs = D.flaky_jobs(data, FakeCtx(data))
+        self.assertEqual(fs[0].minutes, 4)
+
+    def test_duplicate_push_and_pull_request(self):
+        sha = "f" * 40
+        data = Data("o/r", 30, runs=[run(0, 6, event="push", branch="feat", sha=sha),
+                                     run(0, 6, event="pull_request", branch="feat", sha=sha, pr=9)])
+        fs = D.duplicate_triggers(data, FakeCtx(data))
+        self.assertEqual(fs[0].minutes, 6)
+        self.assertIn("branches: [main]", fs[0].fix_yaml)
+
+    def test_duplicates_not_flagged_for_default_branch_pushes(self):
+        sha = "9" * 40
+        data = Data("o/r", 30, runs=[run(0, 6, event="push", branch="main", sha=sha),
+                                     run(0, 6, event="pull_request", branch="main", sha=sha)])
+        self.assertEqual(D.duplicate_triggers(data, FakeCtx(data)), [])
+
+    def test_paths_filter_is_heuristic_and_reports_confidence(self):
+        runs = [run(i * 20, 5, event="push", branch="main") for i in range(5)]
+        files = {r.id: ["README.md", "docs/guide.md"] for r in runs}
+        data = Data("o/r", 30, runs=runs)
+        ctx = FakeCtx(data, {CI: "on:\n  push:\n  pull_request:\njobs: {}\n"}, files)
+        fs = D.paths_filters(data, ctx)
+        self.assertEqual(len(fs), 1)
+        f = fs[0]
+        self.assertTrue(f.heuristic)
+        self.assertEqual(f.confidence, "high")
+        self.assertEqual(f.category, "estimated")
+        self.assertIn("paths-ignore", f.fix_yaml)
+        self.assertIn("docs/**", f.fix_yaml)
+
+    def test_paths_filter_skipped_when_code_changes_or_filter_exists(self):
+        runs = [run(0, 5, event="push", branch="main")]
+        data = Data("o/r", 30, runs=runs)
+        code = FakeCtx(data, {CI: "on:\n  push:\n"}, {runs[0].id: ["README.md", "src/app.py"]})
+        self.assertEqual(D.paths_filters(data, code), [])
+        has = FakeCtx(data, {CI: "on:\n  push:\n    paths-ignore:\n      - '**.md'\n"}, {runs[0].id: ["README.md"]})
+        self.assertEqual(D.paths_filters(data, has), [])
+
+    def test_paths_confidence_lowered_when_workflow_builds_docs(self):
+        runs = [run(i * 20, 5, event="push", branch="main") for i in range(6)]
+        files = {r.id: ["docs/a.md"] for r in runs}
+        data = Data("o/r", 30, runs=runs)
+        fs = D.paths_filters(data, FakeCtx(data, {CI: "on:\n  push:\njobs:\n  d:\n    steps:\n      - run: mkdocs build\n"}, files))
+        self.assertEqual(fs[0].confidence, "low")
+
+    def test_missing_cache_detects_setup_node_without_cache(self):
+        txt = ("on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n"
+               "      - uses: actions/checkout@v4\n"
+               "      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n"
+               "      - run: npm ci\n      - run: npm test\n")
+        r = run(0, 5, jobs=[])
+        r.jobs = [job(r.id, 0, 5, steps=[Step("Run actions/setup-node@v4", "success", T0, T0 + timedelta(seconds=30)),
+                                         Step("Run npm ci", "success", T0, T0 + timedelta(seconds=120))])]
+        data = Data("o/r", 30, runs=[r])
+        fs = D.missing_caches(data, FakeCtx(data, {CI: txt}))
+        self.assertEqual(len(fs), 1)
+        self.assertEqual(fs[0].category, "estimated")
+        self.assertIn("cache: npm", fs[0].fix_yaml)
+        self.assertGreater(fs[0].minutes, 0)
+
+    def test_cache_present_means_no_finding(self):
+        txt = "steps:\n  - uses: actions/setup-node@v4\n    with:\n      cache: npm\n  - run: npm ci\n"
+        r = run(0, 5, jobs=[])
+        r.jobs = [job(r.id, 0, 5, steps=[Step("Run npm ci", "success", T0, T0 + timedelta(seconds=90))])]
+        data = Data("o/r", 30, runs=[r])
+        self.assertEqual(D.missing_caches(data, FakeCtx(data, {CI: txt})), [])
+
+    def test_cache_churn_flags_never_reused_keys(self):
+        caches = [{"key": f"deps-Linux-{i:040x}", "created_at": "2026-12-01T10:00:00Z", "last_accessed_at": "2026-12-01T10:00:05Z"}
+                  for i in range(6)]
+        data = Data("o/r", 30, runs=[], caches=caches)
+        fs = D.cache_churn(data, FakeCtx(data))
+        self.assertEqual(len(fs), 1)
+        self.assertEqual(fs[0].confidence, "low")
+        self.assertIn("restore-keys", fs[0].fix_yaml)
+
+    def test_slow_docker_step_gets_cache_fix(self):
+        r = run(0, 20, jobs=[])
+        steps = [Step("Build and push Docker image", "success", T0, T0 + timedelta(minutes=8))]
+        r2 = run(30, 20, jobs=[])
+        r.jobs = [job(r.id, 0, 10, name="build", steps=steps)]
+        r2.jobs = [job(r2.id, 30, 10, name="build", steps=steps)]
+        data = Data("o/r", 30, runs=[r, r2])
+        fs = D.slow_steps(data, FakeCtx(data, {CI: "jobs: {}"}))
+        self.assertEqual(len(fs), 1)
+        self.assertIn("cache-from: type=gha", fs[0].fix_yaml)
+
+    def test_every_finding_has_yaml_and_minutes(self):
+        sha = "1" * 40
+        data = Data("o/r", 30, runs=[run(0, 10), run(3, 10), run(0, 6, sha=sha), run(0, 6, event="pull_request", sha=sha, pr=1)])
+        for f in D.run_all(data, FakeCtx(data)):
+            self.assertTrue(f.fix_yaml.strip())
+            self.assertGreater(f.minutes, 0)
+
+
+class Yaml(unittest.TestCase):
+    def test_triggers_and_paths(self):
+        self.assertEqual(Y.triggers("on: [push, pull_request]\njobs: {}"), {"push", "pull_request"})
+        self.assertTrue(Y.has_paths_filter("on:\n  push:\n    paths:\n      - 'src/**'\n"))
+        self.assertFalse(Y.has_paths_filter("on:\n  push:\njobs:\n  a:\n    with:\n      paths: x\n"))
+
+    def test_steps_and_api_names(self):
+        st = Y.steps("jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n      - name: Install\n        run: npm ci\n      - run: |\n          make test\n")
+        self.assertEqual([Y.api_step_name(s) for s in st], ["Run actions/checkout@v4", "Install", "Run make test"])
+
+
+class Pricing_(unittest.TestCase):
+    HTML = ('<table><tr><th>OS</th><th>SKU</th><th>Rate</th></tr>'
+            '<tr><td>Linux 2-core (x64)</td><td><code>actions_linux</code></td><td>$0.006</td></tr>'
+            '<tr><td>Windows 2-core (x64)</td><td><code>actions_windows</code></td><td>$0.010</td></tr>'
+            '<tr><td>macOS</td><td><code>actions_<wbr/>macos</code></td><td>$0.062</td></tr></table>')
+
+    def test_parse_html(self):
+        r = parse_pricing_html(self.HTML)
+        self.assertEqual(r, {"actions_linux": 0.006, "actions_windows": 0.010, "actions_macos": 0.062})
+
+    def test_live_then_fallback(self):
+        tmp = Path(__file__).parent / "_p.json"
+        try:
+            p = load_pricing(cache_file=tmp, fetch=lambda: self.HTML)
+            self.assertTrue(p.live)
+            tmp.unlink()
+            p = load_pricing(cache_file=tmp, fetch=lambda: (_ for _ in ()).throw(OSError("down")))
+            self.assertFalse(p.live)
+            self.assertIn("fallback", p.source)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def test_sku_mapping_and_cost(self):
+        self.assertEqual(sku_for_labels(["ubuntu-latest"]), "actions_linux")
+        self.assertEqual(sku_for_labels(["windows-2022"]), "actions_windows")
+        self.assertEqual(sku_for_labels(["macos-14"]), "actions_macos")
+        self.assertEqual(sku_for_labels(["self-hosted", "linux"]), "self_hosted")
+        p = Pricing(dict(FALLBACK_RATES), "test")
+        self.assertAlmostEqual(p.cost({"actions_linux": 100, "self_hosted": 50}), 0.6)
+
+
+class Api(unittest.TestCase):
+    def test_rate_limit_waits_then_retries(self):
+        api = GhApi(use_cache=False, max_wait=100, log=lambda m: None)
+        calls = []
+
+        def fake_run(args, **kw):
+            calls.append(args)
+            if args[:3] == ["gh", "api", "rate_limit"]:
+                return subprocess.CompletedProcess(args, 0, json.dumps({"resources": {"core": {"remaining": 0, "reset": 0}}}), "")
+            if sum(1 for c in calls if c[2] != "rate_limit") == 1:
+                return subprocess.CompletedProcess(args, 1, "", "gh: API rate limit exceeded (HTTP 403)")
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+
+        with mock.patch("subprocess.run", fake_run), mock.patch("time.sleep") as sl:
+            self.assertEqual(api.get("repos/o/r"), {"ok": True})
+            sl.assert_called()
+
+    def test_rate_limit_too_long_raises(self):
+        api = GhApi(use_cache=False, max_wait=10, log=lambda m: None)
+        far = 4102444800
+
+        def fake_run(args, **kw):
+            if args[2] == "rate_limit":
+                return subprocess.CompletedProcess(args, 0, json.dumps({"resources": {"core": {"reset": far}}}), "")
+            return subprocess.CompletedProcess(args, 1, "", "API rate limit exceeded (HTTP 403)")
+
+        with mock.patch("subprocess.run", fake_run):
+            with self.assertRaises(RateLimited):
+                api.get("repos/o/r")
+
+    def test_cache_avoids_second_call(self):
+        tmp = Path(__file__).parent / "_cache"
+        n = []
+
+        def fake_run(args, **kw):
+            n.append(1)
+            return subprocess.CompletedProcess(args, 0, '{"a": 1}', "")
+
+        try:
+            api = GhApi(cache_dir=tmp, log=lambda m: None)
+            with mock.patch("subprocess.run", fake_run):
+                api.get("repos/o/r/x")
+                api.get("repos/o/r/x")
+            self.assertEqual(len(n), 1)
+            self.assertEqual(api.cache_hits, 1)
+        finally:
+            for f in tmp.glob("*.json"):
+                f.unlink()
+            tmp.rmdir()
+
+    def test_token_is_never_requested(self):
+        # the wrapper only ever shells out to `gh api ...`; it never asks for `gh auth token`
+        api = GhApi(use_cache=False)
+        args = api._args("repos/o/r", {"a": "b"}, False)
+        self.assertEqual(args[:3], ["gh", "api", "-X"])
+        self.assertNotIn("token", " ".join(args).lower())
+
+
+class EndToEnd(unittest.TestCase):
+    """Replays real responses recorded from a public repo (tests/fixtures/cli_cli.json)."""
+
+    FIX = Path(__file__).parent / "fixtures" / "cli_cli.json"
+
+    def test_collect_and_report_from_recorded_responses(self):
+        api = ReplayApi(self.FIX)
+        now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+        data = collect(api, "cli/cli", days=14, max_runs=25, now=now)
+        self.assertGreater(len(data.runs), 5)
+        self.assertTrue(all(r.jobs for r in data.runs))
+        ctx = Context(api, data, 10)
+        findings = D.run_all(data, ctx)
+        pricing = Pricing(dict(FALLBACK_RATES), "pinned fallback (test)")
+        doc = json.loads(to_json(data, findings, pricing))
+        self.assertEqual(doc["repo"], "cli/cli")
+        self.assertIn("ESTIMATES", doc["disclaimer"])
+        md = to_markdown(data, findings, pricing)
+        self.assertIn("ESTIMATES", md)
+        self.assertIn("estimate", md.lower())
+        totals(findings, pricing)
+
+    def test_cli_json_output(self):
+        import io, contextlib
+        api = ReplayApi(self.FIX)
+        buf = io.StringIO()
+        real_collect = collect
+        with mock.patch("actionwaste.cli.GhApi", lambda **kw: api), \
+             mock.patch("actionwaste.cli.collect", lambda a, r, d, m, progress=None: real_collect(a, r, d, m, now=datetime(2026, 12, 13, tzinfo=timezone.utc))), \
+             contextlib.redirect_stdout(buf):
+            rc = main(["cli/cli", "--days", "14", "--max-runs", "25", "--json", "--offline-pricing"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(buf.getvalue())["repo"], "cli/cli")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,52 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/250
+  jobs 50/250
+  jobs 75/250
+  jobs 100/250
+  jobs 125/250
+  jobs 150/250
+  jobs 175/250
+  jobs 200/250
+  jobs 225/250
+  jobs 250/250
+Analysing ...
+Wrote examples\grafana__grafana\report.md and examples\grafana__grafana\report.json
+actionwaste: grafana/grafana  (last 30 days, 145 runs, 2,894 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :     45.0 min  ~$0.27 (estimate, assumption-based)
+
+1. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused  [estimated, confidence low]
+   saves ~24.9 min (~$0.15 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-false- )
+   83 of 107 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-false- -${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-false- -
+
+2. Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused  [estimated, confidence low]
+   saves ~13.2 min (~$0.08 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-true- )
+   44 of 50 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -
+
+3. Cache 'e2e-build-backend-Linux' is written but almost never reused  [estimated, confidence low]
+   saves ~6.9 min (~$0.04 est.)  in (cache key: e2e-build-backend-Linux)
+   23 of 31 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-e2e-build-backend-Linux-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-e2e-build-backend-Linux-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

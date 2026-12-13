@@ -1,0 +1,93 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/250
+  jobs 50/250
+  jobs 75/250
+  jobs 100/250
+  jobs 125/250
+  jobs 150/250
+  jobs 175/250
+  jobs 200/250
+  jobs 225/250
+  jobs 250/250
+Analysing ...
+Wrote examples\denoland__deno\report.md and examples\denoland__deno\report.json
+actionwaste: denoland/deno  (last 30 days, 140 runs, 46,575 billable min)
+
+Observed waste :      253 min  ~$6.59 (estimate)
+Est. potential :     78.9 min  ~$1.35 (estimate, assumption-based)
+
+1. Flaky job 'test specs'  [observed]
+   saves ~92 min (~$3.44 est.)  in .github/workflows/ci.generated.yml
+   4 commit(s) where 'test specs' failed and then passed without code changes; usually failing in step 'Test (debug)'
+   fix:
+     # in .github/workflows/ci.generated.yml, job 'test specs': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Test (debug)
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'test integration'  [observed]
+   saves ~70 min (~$1.37 est.)  in .github/workflows/ci.generated.yml
+   7 commit(s) where 'test integration' failed and then passed without code changes; usually failing in step 'Test (debug)'
+   fix:
+     # in .github/workflows/ci.generated.yml, job 'test integration': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Test (debug)
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Flaky job 'test node_compat'  [observed]
+   saves ~60 min (~$1.60 est.)  in .github/workflows/ci.generated.yml
+   2 commit(s) where 'test node_compat' failed and then passed without code changes; usually failing in step 'Test (debug)'
+   fix:
+     # in .github/workflows/ci.generated.yml, job 'test node_compat': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Test (debug)
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Flaky job 'test'  [observed]
+   saves ~31 min (~$0.19 est.)  in .github/workflows/node_compat_test.generated.yml
+   4 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Run tests'
+   fix:
+     # in .github/workflows/node_compat_test.generated.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run tests
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+5. Dependency setup without a cache in '.github/workflows/npm_publish.generated.yml'  [estimated, confidence medium]
+   saves ~78.6 min (~$1.34 est.)  in .github/workflows/npm_publish.generated.yml
+   1961 executions of 4 setup/install step(s) took 112 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache
+   fix:
+     # in .github/workflows/npm_publish.generated.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+6. Dependency setup without a cache in '.github/workflows/node_compat_test.generated.yml'  [estimated, confidence medium]
+   saves ~0.3 min (~$0.01 est.)  in .github/workflows/node_compat_test.generated.yml
+   29 executions of 1 setup/install step(s) took 0 min in total: actions/setup-python without `cache`
+   fix:
+     # in .github/workflows/node_compat_test.generated.yml
+     - uses: actions/setup-python@v5
+       with:
+         python-version: <keep your version>
+         cache: pip   # or pipenv / poetry
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

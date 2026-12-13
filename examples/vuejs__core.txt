@@ -1,0 +1,85 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/250
+  jobs 50/250
+  jobs 75/250
+  jobs 100/250
+  jobs 125/250
+  jobs 150/250
+  jobs 175/250
+  jobs 200/250
+  jobs 225/250
+  jobs 250/250
+Analysing ...
+Wrote examples\vuejs__core\report.md and examples\vuejs__core\report.json
+actionwaste: vuejs/core  (last 30 days, 202 runs, 431 billable min)
+
+Observed waste :      201 min  ~$1.41 (estimate)
+Est. potential :      6.3 min  ~$0.04 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'ci'  [observed]
+   saves ~198 min (~$1.39 est.)  in .github/workflows/ci.yml
+   commit 93da09d on 'renovate/lint' ran as push (run #49105328066) and as pull_request
+   fix:
+     # replace the `on:` block in .github/workflows/ci.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+2. Flaky job 'release'  [observed]
+   saves ~3 min (~$0.02 est.)  in .github/workflows/release.yml
+   1 commit(s) where 'release' failed and then passed without code changes; usually failing in step 'Build and publish'
+   fix:
+     # in .github/workflows/release.yml, job 'release': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Build and publish
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused  [estimated, confidence low]
+   saves ~2.5 min (~$0.01 est.)  in (cache key: node-cache-Linux-x64-pnpm)
+   17 of 18 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-node-cache-Linux-x64-pnpm-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-node-cache-Linux-x64-pnpm-
+
+4. Cache 'chromium' is written but almost never reused  [estimated, confidence low]
+   saves ~1.4 min (~$0.01 est.)  in (cache key: chromium)
+   9 of 12 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-chromium-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-chromium-
+
+5. Cache 'node-cache-Windows-x64-pnpm' is written but almost never reused  [estimated, confidence low]
+   saves ~1.2 min (~$0.01 est.)  in (cache key: node-cache-Windows-x64-pnpm)
+   8 of 9 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-node-cache-Windows-x64-pnpm-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-node-cache-Windows-x64-pnpm-
+
+6. Cache 'playwright' is written but almost never reused  [estimated, confidence low]
+   saves ~1.2 min (~$0.01 est.)  in (cache key: playwright)
+   8 of 9 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-playwright-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-playwright-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,0 +1,11 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/30
+Analysing ...
+Wrote examples\pallets__flask\report.md and examples\pallets__flask\report.json
+actionwaste: pallets/flask  (last 30 days, 30 runs, 30 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+No waste patterns found.
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

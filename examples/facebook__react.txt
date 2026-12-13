@@ -1,0 +1,20 @@
+Listing completed runs since 2026-11-13 ...
+  jobs 25/250
+  jobs 50/250
+  jobs 75/250
+  jobs 100/250
+  jobs 125/250
+  jobs 150/250
+  jobs 175/250
+  jobs 200/250
+  jobs 225/250
+  jobs 250/250
+Analysing ...
+Wrote examples\facebook__react\report.md and examples\facebook__react\report.json
+actionwaste: facebook/react  (last 30 days, 166 runs, 1,694 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+No waste patterns found.
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,0 +1,405 @@
+"""Waste detectors. Each returns Findings that carry a ready-to-paste YAML fix."""
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+from . import yamlscan as y
+from .collect import Context, Data, billed_minutes, median
+
+
+@dataclass
+class Finding:
+    kind: str
+    title: str
+    workflow: str                      # workflow file path, e.g. .github/workflows/ci.yml
+    fix_yaml: str                      # ready-to-paste change
+    explanation: str
+    category: str = "observed"         # observed | estimated
+    confidence: str = "high"           # high | medium | low
+    heuristic: bool = False
+    units: dict = field(default_factory=dict)       # key -> (minutes saved, sku); dedupes overlapping findings
+    sku_minutes: dict = field(default_factory=dict) # sku -> minutes saved (for cost)
+    evidence: list = field(default_factory=list)
+    count: int = 0
+
+    @property
+    def minutes(self) -> float:
+        return round(sum(m for m, _ in self.units.values()), 1)
+
+    def add(self, key, minutes, sku):
+        if minutes <= 0:
+            return
+        self.units[key] = (self.units.get(key, (0, sku))[0] + minutes, sku)
+        self.sku_minutes[sku] = self.sku_minutes.get(sku, 0) + minutes
+
+
+def _wf_name(runs):
+    return runs[0].name or runs[0].path
+
+
+# ---------------------------------------------------------------- superseded
+def superseded_runs(data: Data, ctx: Context):
+    """Runs still going when a newer push to the same branch/PR started the same workflow."""
+    groups = defaultdict(list)
+    for r in data.runs:
+        if r.event in ("push", "pull_request", "pull_request_target"):
+            groups[(r.path, r.event, r.pr or r.branch)].append(r)
+    per_wf = defaultdict(lambda: None)
+    for (path, event, ref), runs in groups.items():
+        if event == "push" and ref == data.default_branch:
+            continue  # every default-branch commit usually deserves its own result
+        runs.sort(key=lambda r: r.created)
+        for i, r in enumerate(runs[:-1]):
+            newer = next((n for n in runs[i + 1:] if n.sha != r.sha and n.created < r.updated), None)
+            if not newer:
+                continue
+            f = per_wf[path]
+            if f is None:
+                f = per_wf[path] = Finding(
+                    kind="superseded", workflow=path,
+                    title=f"Superseded runs in '{_wf_name(runs)}'", fix_yaml="", explanation="")
+            for j in r.jobs:
+                if j.minutes and j.completed and newer.created < j.completed:
+                    start = max(j.started, newer.created) if j.started else newer.created
+                    saved = billed_minutes((j.completed - start).total_seconds())
+                    f.add(("job", j.id), min(saved, j.minutes), j.sku)
+            f.count += 1
+            if len(f.evidence) < 4:
+                f.evidence.append(f"run #{r.id} ({r.event} on {ref}) was still running when a newer push started run #{newer.id}")
+    out = []
+    for path, f in per_wf.items():
+        text = ctx.workflow_text(path)
+        if text and y.has_concurrency_cancel(text):
+            continue
+        if f.minutes <= 0:
+            continue
+        f.explanation = (f"{f.count} runs kept running after a newer push to the same branch/PR had already started the "
+                         "same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded "
+                         "from the savings on purpose.")
+        f.fix_yaml = ("# add at the top level of " + path + "\n"
+                      "concurrency:\n"
+                      "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n"
+                      f"  cancel-in-progress: ${{{{ github.ref != 'refs/heads/{data.default_branch}' }}}}\n")
+        out.append(f)
+    return out
+
+
+# ------------------------------------------------------------------- flaky
+def flaky_jobs(data: Data, ctx: Context):
+    """A job that failed and later passed for the same commit (rerun or re-triggered)."""
+    by_key = defaultdict(list)
+    for r in data.runs:
+        for j in r.jobs:
+            if j.conclusion in ("failure", "success"):
+                by_key[(r.path, r.sha, j.base_name)].append((r.id, j.attempt, r, j))
+    per = defaultdict(lambda: defaultdict(lambda: {"fails": [], "steps": defaultdict(int)}))
+    for (path, sha, job), items in by_key.items():
+        items.sort(key=lambda t: (t[0], t[1]))
+        last_ok = max((i for i, t in enumerate(items) if t[3].conclusion == "success"), default=None)
+        if last_ok is None:
+            continue
+        fails = [t for t in items[:last_ok] if t[3].conclusion == "failure"]
+        if not fails:
+            continue
+        slot = per[path][job]
+        for _, _, r, j in fails:
+            slot["fails"].append((sha, j))
+            for s in j.steps:
+                if s.conclusion == "failure":
+                    slot["steps"][s.name] += 1
+    out = []
+    for path, jobs in per.items():
+        for job, slot in jobs.items():
+            shas = {sha for sha, _ in slot["fails"]}
+            if not slot["fails"]:
+                continue
+            step = max(slot["steps"], key=slot["steps"].get) if slot["steps"] else None
+            f = Finding(kind="flaky", workflow=path, title=f"Flaky job '{job}'",
+                        fix_yaml="", explanation="", count=len(shas))
+            for sha, j in slot["fails"]:
+                f.add(("job", j.id), j.minutes, j.sku)
+            if f.minutes <= 0:
+                continue
+            f.evidence = [f"{len(shas)} commit(s) where '{job}' failed and then passed without code changes" +
+                          (f"; usually failing in step '{step}'" if step else "")]
+            f.explanation = ("These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap "
+                             "(and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.")
+            target = step or "<the failing step>"
+            f.fix_yaml = ("# in " + path + ", job '" + job + "': wrap the unstable step (stop-gap, then fix the root cause)\n"
+                          f"- name: {target}\n"
+                          "  uses: nick-fields/retry@v3\n"
+                          "  with:\n"
+                          "    timeout_minutes: 10\n"
+                          "    max_attempts: 2\n"
+                          "    command: <the command from the original step>\n")
+            out.append(f)
+    return out
+
+
+# -------------------------------------------------------- duplicate triggers
+def duplicate_triggers(data: Data, ctx: Context):
+    """Same workflow + commit run for both push and pull_request."""
+    by = defaultdict(lambda: defaultdict(list))
+    for r in data.runs:
+        if r.event in ("push", "pull_request"):
+            by[(r.path, r.sha)][r.event].append(r)
+    per = {}
+    for (path, sha), ev in by.items():
+        if "push" in ev and "pull_request" in ev:
+            pushes = [r for r in ev["push"] if r.branch != data.default_branch]
+            for r in pushes:
+                f = per.get(path)
+                if f is None:
+                    f = per[path] = Finding(kind="duplicate", workflow=path,
+                                            title=f"Duplicate push + pull_request runs in '{r.name or path}'",
+                                            fix_yaml="", explanation="")
+                for j in r.jobs:
+                    f.add(("job", j.id), j.minutes, j.sku)
+                f.count += 1
+                if len(f.evidence) < 4:
+                    f.evidence.append(f"commit {sha[:7]} on '{r.branch}' ran as push (run #{r.id}) and as pull_request")
+    out = []
+    for path, f in per.items():
+        text = ctx.workflow_text(path)
+        if text and "push" in y.triggers(text) and re.search(r"^\s+branches\s*:", y.on_section(text), flags=re.M):
+            pass  # a branches filter exists; the data may still show overlap, keep the finding
+        if f.minutes <= 0:
+            continue
+        f.explanation = (f"{f.count} commits were built twice, once for the branch push and once for the open pull request. "
+                         "Limit `push` to the default branch so branch pushes are only built through their PR.")
+        f.fix_yaml = ("# replace the `on:` block in " + path + "\n"
+                      "on:\n"
+                      "  push:\n"
+                      f"    branches: [{data.default_branch}]\n"
+                      "  pull_request:\n")
+        out.append(f)
+    return out
+
+
+# ------------------------------------------------------------ paths (heuristic)
+NON_CODE = re.compile(r"(\.(md|mdx|rst|txt|png|jpg|jpeg|gif|svg|ico)$)|^docs?/|^LICENSE|^CODEOWNERS$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE|FUNDING)", re.I)
+
+
+def paths_filters(data: Data, ctx: Context):
+    """HEURISTIC: runs triggered only by files that look unrelated to the build."""
+    by_wf = defaultdict(list)
+    for r in data.runs:
+        if r.event in ("push", "pull_request"):
+            by_wf[r.path].append(r)
+    out = []
+    for path, runs in by_wf.items():
+        text = ctx.workflow_text(path)
+        if not text or y.has_paths_filter(text) or not ({"push", "pull_request"} & y.triggers(text)):
+            continue
+        sample, hits = 0, []
+        for r in sorted(runs, key=lambda r: r.created, reverse=True):
+            files = ctx.changed_files(r)
+            if not files:
+                continue
+            sample += 1
+            if all(NON_CODE.search(f) for f in files):
+                hits.append((r, files))
+        if not hits:
+            continue
+        refers_docs = bool(re.search(r"docs?/|\.md\b|mkdocs|sphinx|docusaurus|markdownlint|vale", text, re.I))
+        n = len(hits)
+        conf = "high" if n >= 5 and not refers_docs else "medium" if n >= 2 and not refers_docs else "low"
+        f = Finding(kind="paths", workflow=path, title=f"Runs on changes that can't affect '{runs[0].name or path}'",
+                    fix_yaml="", explanation="", category="estimated", confidence=conf, heuristic=True, count=n)
+        pats, exts = set(), set()
+        for r, files in hits:
+            for j in r.jobs:
+                f.add(("job", j.id), j.minutes, j.sku)
+            for fn in files:
+                m = re.search(r"\.([A-Za-z0-9]+)$", fn)
+                if fn.lower().startswith(("docs/", "doc/")):
+                    pats.add("docs/**")
+                elif m and m.group(1).lower() in ("md", "mdx", "rst", "txt"):
+                    exts.add(f"**.{m.group(1).lower()}")
+                elif m:
+                    exts.add(f"**.{m.group(1).lower()}")
+        pats |= exts
+        if f.minutes <= 0:
+            continue
+        pats_yaml = "\n".join(f"      - '{p}'" for p in sorted(pats))
+        f.evidence = [f"{n} of {sample} runs with known changed files touched only docs/media files, e.g. "
+                      + ", ".join(sorted({fn for _, fs in hits[:3] for fn in fs})[:4])]
+        f.explanation = ("HEURISTIC. These runs changed only documentation/media files. Review before applying: if this "
+                         "workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` "
+                         "filter will leave the check pending on docs-only PRs." +
+                         (" The workflow mentions docs, so confidence is lowered." if refers_docs else ""))
+        f.fix_yaml = ("# add under the push / pull_request triggers in " + path + "\n"
+                      "on:\n  push:\n    paths-ignore:\n" + pats_yaml + "\n"
+                      "  pull_request:\n    paths-ignore:\n" + pats_yaml + "\n")
+        out.append(f)
+    return out
+
+
+# ------------------------------------------------------------------- caches
+def _step_seconds(data: Data, wanted: set[str]):
+    """Total seconds and per-sku seconds of API steps whose name is in ``wanted`` (lowercased)."""
+    secs, per_sku, n = 0.0, defaultdict(float), 0
+    for r in data.runs:
+        for j in r.jobs:
+            for s in j.steps:
+                if s.name.lower() in wanted and s.seconds > 0:
+                    secs += s.seconds
+                    per_sku[j.sku] += s.seconds
+                    n += 1
+    return secs, per_sku, n
+
+
+def missing_caches(data: Data, ctx: Context):
+    SAVE = 0.7  # assume a warm cache removes ~70% of dependency-install time (assumption)
+    out = []
+    for path in sorted({r.path for r in data.runs}):
+        text = ctx.workflow_text(path)
+        if not text or y.uses_cache_anywhere(text):
+            continue
+        wanted, kinds, fixes = set(), [], []
+        for s in y.steps(text):
+            name = y.api_step_name(s)
+            if not name:
+                continue
+            base = (s["uses"] or "").split("@")[0]
+            if base in y.SETUP_CACHE_KEYS:
+                wanted.add(name.lower())
+                lang = base.split("setup-")[-1]
+                kinds.append(f"{base} without `{y.SETUP_CACHE_KEYS[base]}`")
+                if base == "actions/setup-node":
+                    fixes.append("- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm")
+                elif base == "actions/setup-python":
+                    fixes.append("- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry")
+                elif base == "actions/setup-java":
+                    fixes.append("- uses: actions/setup-java@v4\n  with:\n    distribution: <keep>\n    java-version: <keep>\n    cache: maven   # or gradle")
+                elif base == "ruby/setup-ruby":
+                    fixes.append("- uses: ruby/setup-ruby@v1\n  with:\n    bundler-cache: true")
+                elif base == "astral-sh/setup-uv":
+                    fixes.append("- uses: astral-sh/setup-uv@v5\n  with:\n    enable-cache: true")
+                else:
+                    fixes.append(f"- uses: {base}@<keep>\n  with:\n    cache: true   # {lang}")
+            elif s["run"] and y.INSTALL_RE.search(s["run"]):
+                wanted.add(name.lower())
+                kinds.append(f"`{s['run'][:40]}` with no dependency cache")
+                if re.search(r"cargo", s["run"]):
+                    fixes.append("- uses: Swatinem/rust-cache@v2")
+                elif re.search(r"go mod|go (build|test)", s["run"]):
+                    fixes.append("- uses: actions/setup-go@v5\n  with:\n    go-version-file: go.mod\n    cache: true")
+                else:
+                    fixes.append("- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n"
+                                 "    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n"
+                                 "    restore-keys: |\n      ${{ runner.os }}-deps-")
+        if not wanted:
+            continue
+        secs, per_sku, n = _step_seconds(data, wanted)
+        if n == 0:
+            continue
+        f = Finding(kind="no-cache", workflow=path, title=f"Dependency setup without a cache in '{path}'",
+                    fix_yaml="", explanation="", category="estimated", confidence="medium", count=n)
+        for sku, s in per_sku.items():
+            f.add(("cache", path, sku), round(s / 60 * SAVE, 1), sku)
+        f.evidence = [f"{n} executions of {len(wanted)} setup/install step(s) took {secs / 60:.0f} min in total: " + "; ".join(dict.fromkeys(kinds))]
+        f.explanation = (f"Estimate: a warm cache typically removes about {int(SAVE * 100)}% of dependency-install time "
+                         "(an assumption, not a measurement). Add the cache option shown below to the matching step.")
+        f.fix_yaml = "# in " + path + "\n" + "\n".join(dict.fromkeys(fixes)) + "\n"
+        if f.minutes > 0:
+            out.append(f)
+    return out
+
+
+def cache_churn(data: Data, ctx: Context):
+    """Cache entries created and never read again suggest keys that always miss."""
+    groups = defaultdict(list)
+    for c in data.caches:
+        prefix = re.sub(r"[-_.]?[0-9a-f]{12,}$|[-_.]\d{6,}$", "", c["key"])
+        groups[prefix].append(c)
+    wanted = {"post run actions/cache@v4", "post run actions/cache@v3"}
+    install_secs = []
+    for r in data.runs:
+        for j in r.jobs:
+            for s in j.steps:
+                if re.search(r"install|dependenc|restore|set up (node|python|java|ruby|go)", s.name, re.I) and s.seconds > 5:
+                    install_secs.append(s.seconds)
+    typical = median(install_secs, 60.0)
+    out = []
+    for prefix, cs in groups.items():
+        if len(cs) < 5 or prefix.startswith("setup-"):
+            continue  # setup-* actions manage their own keys; nothing to paste there
+        from .collect import ts
+        unused = [c for c in cs if (ts(c["last_accessed_at"]) - ts(c["created_at"])).total_seconds() < 120]
+        if len(unused) / len(cs) < 0.7:
+            continue
+        f = Finding(kind="cache-miss", workflow="(cache key: " + prefix + ")",
+                    title=f"Cache '{prefix}' is written but almost never reused",
+                    fix_yaml="", explanation="", category="estimated", confidence="low", count=len(unused))
+        f.add(("cachemiss", prefix), round(len(unused) * typical / 60, 1), "actions_linux")
+        f.evidence = [f"{len(unused)} of {len(cs)} caches with this key prefix were never read after being saved"]
+        f.explanation = ("Each entry that is never restored means a run that rebuilt everything. This usually means the key "
+                         "contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a "
+                         "`restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.")
+        f.fix_yaml = ("- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n"
+                      f"    key: ${{{{ runner.os }}}}-{prefix.rstrip('-_.') or 'deps'}-${{{{ hashFiles('**/<lockfile>') }}}}\n"
+                      f"    restore-keys: |\n      ${{{{ runner.os }}}}-{prefix.rstrip('-_.') or 'deps'}-\n")
+        out.append(f)
+    return out
+
+
+# --------------------------------------------------------------- slow steps
+SLOW_RULES = [
+    ("docker", re.compile(r"docker|build and push|buildx", re.I), 0.5,
+     "# in the docker/build-push-action step\n  with:\n    cache-from: type=gha\n    cache-to: type=gha,mode=max\n",
+     "Docker builds can reuse layers through the GitHub cache backend (assumed ~50% faster on warm cache)."),
+    ("checkout", re.compile(r"^(run )?actions/checkout", re.I), 0.5,
+     "- uses: actions/checkout@v4\n  with:\n    fetch-depth: 1\n    # sparse-checkout: <only the dirs this job needs>\n",
+     "Shallow/sparse checkout cuts clone time on big repos."),
+]
+
+
+def slow_steps(data: Data, ctx: Context):
+    agg = defaultdict(lambda: {"secs": [], "sku": defaultdict(float), "wf": ""})
+    for r in data.runs:
+        for j in r.jobs:
+            for s in j.steps:
+                if s.name in ("Set up job", "Complete job") or s.name.startswith("Post "):
+                    continue
+                a = agg[(r.path, j.base_name, s.name)]
+                a["secs"].append(s.seconds)
+                a["sku"][j.sku] += s.seconds
+                a["wf"] = r.name
+    out, cache_text = [], {}
+    for (path, job, step), a in sorted(agg.items(), key=lambda kv: -sum(kv[1]["secs"])):
+        total_min = sum(a["secs"]) / 60
+        if median(a["secs"]) < 60 or total_min < 10:
+            continue
+        for kind, rx, save, yaml_fix, why in SLOW_RULES:
+            if not rx.search(step):
+                continue
+            text = ctx.workflow_text(path) or ""
+            if kind == "docker" and "cache-from" in text:
+                break
+            if kind == "checkout" and "fetch-depth" in text:
+                break
+            f = Finding(kind="slow-step", workflow=path, title=f"Slow step '{step}' in job '{job}'",
+                        fix_yaml=f"# {path}, job '{job}'\n" + yaml_fix, explanation=why, category="estimated",
+                        confidence="low", count=len(a["secs"]))
+            for sku, s in a["sku"].items():
+                f.add(("slow", path, job, step, sku), round(s / 60 * save, 1), sku)
+            f.evidence = [f"median {median(a['secs']) / 60:.1f} min, {total_min:.0f} min total over {len(a['secs'])} runs"]
+            out.append(f)
+            break
+        if len(out) >= 8:
+            break
+    return out
+
+
+ALL = [superseded_runs, flaky_jobs, duplicate_triggers, paths_filters, missing_caches, cache_churn, slow_steps]
+
+
+def run_all(data: Data, ctx: Context):
+    findings = []
+    for d in ALL:
+        findings.extend(d(data, ctx))
+    findings.sort(key=lambda f: (f.category != "observed", -f.minutes))
+    return findings

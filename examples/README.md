@@ -26,22 +26,26 @@ heuristic in 12 repos, missing dependency caches in 10, caches never read back i
 
 ### How reliable are the findings?
 
-A 25-finding hand-checked sample found **40% precision before the fixes** (10 real, 3 intentional, 12 false positives). The check found seven detector bugs;
-all are fixed with regression tests and the batch was re-run. All 12 false positives disappear and 9 of the 10 real findings remain. The fixed tool has **not** yet been
-re-measured on a fresh sample. Details, per-detector table and all 25 verdicts: [PRECISION.md](PRECISION.md).
+Two hand-checked, seeded samples (details, definitions and every verdict: [PRECISION.md](PRECISION.md)). Precision = the finding was real waste and the suggested fix is sound.
 
-| Detector (before fixes) | Real / sampled |
-|---|---:|
-| duplicate push + pull_request | 3 / 4 |
-| superseded runs | 2 / 4 |
-| paths filters (heuristic) | 2 / 4 |
-| flaky jobs | 2 / 4 |
-| slow steps | 1 / 3 |
-| cache misses | 0 / 3 |
-| missing cache | 0 / 3 |
-| **all** | **10 / 25 (40%)** |
+| Detector | Before the fixes (round 1) | After the fixes (round 2) | 95% interval (round 2) |
+|---|---:|---:|---|
+| duplicate push + pull_request | 3 / 4 (75%) | **6 / 7 (86%)** | 49% to 97% |
+| superseded runs | 2 / 4 (50%) | **4 / 4 (100%)** | 51% to 100% |
+| flaky jobs | 2 / 4 (50%) | **7 / 9 (78%)** | 45% to 94% |
+| paths filters (heuristic) | 2 / 4 (50%) | **5 / 8 (62%)** | 31% to 86% |
+| missing dependency cache | 0 / 3 (0%) | **2 / 8 (25%)** | 7% to 59% |
+| cache never read | 0 / 3 (0%) | **0 / 4 (0%)** | 0% to 49% |
+| slow steps | 1 / 3 (33%) | not measured (no findings left) | |
+| **all** | **10 / 25 (40%)** | **24 / 40 (60%)** | 45% to 74% |
 
-With 3-4 samples per row these are indications of where the bugs were, not stable rates.
+Round 1 found seven bugs, which were fixed; round 2 is on the fixed tool and a fresh sample (a different seed, none of round 1's findings). Weighted by how often each detector fires,
+round 2 is about 57% overall and about 76% for the detectors that stay on by default. With 4 to 9 samples each, the intervals are wide.
+Round 2 found further weak spots, logged for a later version in PRECISION.md.
+
+**What the tool does about it.** The two detectors under 60% (missing dependency cache, cache never read) are **off by default** behind `--include-experimental`, and their findings are
+labelled "suggestion, review before applying" when enabled. Slow steps (not yet re-measured) carry the same label. The `batch/` reports below were generated before that change, so they still include
+those two kinds of findings; a default run omits them. Counts of "estimated" findings above come from those reports.
 
 ## Reports worth reading
 

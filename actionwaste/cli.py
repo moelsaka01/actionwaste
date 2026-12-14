@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .collect import Context, collect
-from .detectors import run_all
+from .detectors import run_all, skipped_note
 from .ghapi import ApiError, GhApi
 from .pricing import load_pricing
 from .report import to_json, to_markdown, to_terminal
@@ -20,6 +20,8 @@ def build_parser():
     p.add_argument("--max-runs", type=int, default=300, help="cap on completed runs analysed (default 300)")
     p.add_argument("--max-commit-lookups", type=int, default=120, help="cap on commit/PR file lookups for the paths check")
     p.add_argument("--max-wait", type=int, default=900, help="longest rate-limit wait in seconds before stopping with a partial result (default 900)")
+    p.add_argument("--include-experimental", action="store_true",
+                   help="also run checks whose measured precision is under 60%% (missing dependency cache, cache never read)")
     p.add_argument("--json", action="store_true", help="print the report as JSON on stdout")
     p.add_argument("--out", metavar="DIR", help="write report.md and report.json into DIR")
     p.add_argument("--no-cache", action="store_true", help="do not use the on-disk API cache")
@@ -46,7 +48,10 @@ def main(argv=None) -> int:
         pricing = load_pricing(offline=args.offline_pricing)
         ctx = Context(api, data, args.max_commit_lookups)
         log("Analysing ...")
-        findings = run_all(data, ctx)
+        note = skipped_note(args.include_experimental)
+        if note:
+            data.notes.append(note)
+        findings = run_all(data, ctx, args.include_experimental)
     except ApiError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

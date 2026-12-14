@@ -20,8 +20,8 @@ the dollar figures are only "what this would cost privately". Where billing is r
 Self-hosted runner minutes are not billed by GitHub, but the same waste still costs you machine time and queueing.
 
 On 40 public repos we found waste in 25, but a median of only 0.19% of minutes: most pipelines are not wasteful, and the value is in the few that are
-(see `examples/README.md`). Treat every finding as a lead to check, not a verdict: in a hand-checked sample 40% of the original findings were real, which
-led to seven detector fixes (`examples/PRECISION.md`).
+(see `examples/README.md`). Treat every finding as a lead to check, not a verdict. Measured precision (hand-checked, seeded samples; `examples/PRECISION.md`):
+60% overall after the first round of fixes (24 of 40; 95% interval 45% to 74%), about 76% for the checks that run by default.
 
 ## What it finds
 
@@ -33,9 +33,9 @@ Every finding states the minutes it would have saved and gives YAML you can past
 | **Flaky jobs**: failed, then passed for the same commit (rerun or re-triggered) | observed | retry wrapper on the failing step, as a stop-gap |
 | **Duplicate runs**: the same jobs really ran for the same commit under both `push` and `pull_request` (skipped jobs don't count) | observed | limit `push` to the default branch, or an `if:` on just the duplicated jobs; the report says when it may be deliberate |
 | **Runs on changes that can't affect them** | **heuristic**, with a confidence level | `paths-ignore` filters |
-| **Setup steps with no cache** | estimated | `cache:` option / `actions/cache` snippet |
-| **Caches that keep missing** (written, never read back) | estimated, low confidence | key from the lockfile + `restore-keys` |
-| **Very slow steps** (Docker builds without layer cache, full checkouts; steps with no minute-reducing fix, such as plain test steps, are deliberately not listed) | estimated, low confidence | `cache-from: type=gha` / shallow checkout |
+| **Setup steps with no cache** (off by default; `--include-experimental`) | estimated | `cache:` option / `actions/cache` snippet |
+| **Caches that keep missing** (written, never read back; off by default; `--include-experimental`) | estimated, low confidence | key from the lockfile + `restore-keys` |
+| **Very slow steps** (labelled "suggestion"; Docker builds without layer cache, full checkouts; steps with no minute-reducing fix, such as plain test steps, are deliberately not listed) | estimated, low confidence | `cache-from: type=gha` / shallow checkout |
 
 "Observed" means the minutes come straight from recorded runs. "Estimated" rests on an assumption that the report states (for example, a warm cache removes about 70% of install time).
 
@@ -59,6 +59,7 @@ Options:
 | `--days N` | look-back window (default 30) |
 | `--max-runs N` | cap on completed runs analysed (default 300) |
 | `--max-commit-lookups N` | cap on commit/PR file lookups used by the `paths` check (default 120) |
+| `--include-experimental` | also run the checks whose measured precision is under 60% (missing dependency cache, cache never read); their findings are labelled "suggestion, review before applying" |
 | `--json` | print the full report as JSON |
 | `--out DIR` | write `report.md` and `report.json` into `DIR` |
 | `--no-cache` / `--cache-dir DIR` | control the on-disk API cache |

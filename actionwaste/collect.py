@@ -98,6 +98,7 @@ class Data:
     runs: list = field(default_factory=list)
     caches: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
     runs_seen: int = 0
 
 

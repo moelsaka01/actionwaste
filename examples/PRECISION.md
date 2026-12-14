@@ -110,3 +110,96 @@ Samples per detector are small, so the intervals are wide and are the honest res
 
 **Decision rule (set in advance).** A detector whose precision point estimate is under 60% gets its findings labelled "suggestion, review before applying" in reports,
 or is turned off by default behind a flag. The decision and the reasoning are recorded with the results.
+
+
+## Round 2 results
+
+40 findings from the fixed batch (frame: 86 findings; seed `20261216`; allocation: duplicate 7, superseded 4, flaky 9, paths 8, missing cache 8, cache-never-read 4;
+slow-step had no findings left in the frame, so it is unmeasured). All 40 were checked by hand and **no code was changed during the check**.
+
+| Detector | Frame | Sampled | Real | Intentional | False positive | Precision (real) | 95% interval | Observation correct (real + intentional) |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| duplicate push + pull_request | 7 | 7 | 6 | 1 | 0 | **86%** | 49% to 97% | 100% |
+| superseded runs | 4 | 4 | 4 | 0 | 0 | **100%** | 51% to 100% | 100% |
+| flaky jobs | 28 | 9 | 7 | 1 | 1 | **78%** | 45% to 94% | 89% |
+| paths filters (heuristic) | 17 | 8 | 5 | 0 | 3 | **62%** | 31% to 86% | 62% |
+| missing dependency cache | 26 | 8 | 2 | 2 | 4 | **25%** | 7% to 59% | 50% |
+| cache never read | 4 | 4 | 0 | 0 | 4 | **0%** | 0% to 49% | 0% |
+| **all** | 86 | 40 | 24 | 4 | 12 | **60%** | 45% to 74% | 70% |
+
+Overall precision is **60%** (24 of 40, interval 45% to 74%); re-weighted by how often each detector fires it is about **57%**.
+For the detectors that stay on by default (duplicate, superseded, flaky, paths) the weighted figure is about **76%**.
+Intervals are wide because each detector has only 4-9 samples. The low-precision detectors are clearly low (the best case for missing-cache is about 59%, for cache-never-read about 49%), the high ones
+are reasonably high but could be anywhere in their interval.
+
+### Decision (rule fixed before the check: under 60% means label or turn off)
+
+- **Missing dependency cache (25%) and cache-never-read (0%): turned off by default**, behind `--include-experimental`. A 25% or 0% hit rate would put mostly wrong advice in every default report,
+  and a label would not fix that. Reports say the checks were skipped, and when enabled their findings are labelled "suggestion, review before applying". These results held up across both rounds
+  (round 1, before the fixes: 0 of 3 and 0 of 3).
+- **Slow steps: shown, labelled "suggestion, review before applying".** It had 1 of 3 before the fixes and no findings left in this round's frame, so there is no post-fix number; the label stays until it is measured.
+- **Paths filters (62.5%, interval 31% to 86%): kept on.** The point estimate clears the bar, but only just and with a wide interval; findings were already labelled HEURISTIC with a confidence level, and 3 of the 8 were false positives
+  (workflows that validate or publish docs, or a merge-conflict labeler). Treat them as leads.
+- **Duplicate, superseded, flaky: on, unlabelled.**
+
+The batch reports in `examples/batch/` were generated before this default change (with every detector on), so they still contain the missing-cache and cache-never-read findings that round 2 sampled from.
+A default run now omits them.
+
+### Found after (bugs and weak spots seen during the check; not fixed, for a later version)
+
+1. **Cache-never-read** reports caches that other actions manage: `node-cache-*` (written by `actions/setup-node`) and `codeql-trap-*` (CodeQL). Only `setup-*` and `buildkit*` were excluded. It also reports workflows that already use the
+   suggested lockfile-hash key with `restore-keys` (sample 33). Write-once marker caches remain indistinguishable (round-1 sample 5).
+2. **Missing cache** suggests `cache: npm` when the repo has no JS lockfile (it would fail), ignores explicit opt-outs (`enable-cache: false`, `package-manager-cache: false`), does not add `cache-dependency-path` for lockfiles in subfolders,
+   always suggests `npm` for yarn projects, and flags a `setup-*` step because an install of **another ecosystem** exists in the workflow (a Ruby setup flagged by a Python `uv pip install`). The savings estimate then comes from the wrong step.
+3. **Missing cache** cannot tell when uncached installs are the point of the test (RubyGems' own bundler tests).
+4. **Flaky** attributes a failure to a downstream gate job (`needs:` aggregator) when the real flake is upstream, and suggests a retry wrapper on it (sample 9). Its retry advice for publish and release steps may be unsafe (sample 6).
+5. **Paths** treats a workflow as docs-insensitive when its YAML does not mention `docs` or `.md`; it misses steps named "documentation", repos where the documentation is the product (a docs-site "Publish"), and workflows whose result depends on repo state
+   (a merge-conflict labeler).
+6. **Duplicate** flags cheap status-gate jobs that deliberately report on both events (sample 32).
+7. **Superseded** minute estimates round up per job, so sub-minute overlaps are overstated (sample 38 claims 4 minutes for three one-minute jobs).
+8. The 100-run window moves as repos run CI, so findings in a re-run differ at the edges.
+
+### All 40 verdicts
+
+| # | Detector | Repo | Verdict | Why |
+|---|---|---|---|---|
+| 1 | flaky | SpeciesFileGroup/taxonworks | real | failed (Login to DockerHub 25 min; Run image tests) then passed on a later attempt/scheduled run of the same commit; retry advice is sound |
+| 2 | flaky | hpoenixf/open-etf-agent | real | attempt 1 failed in the release-archive build step, attempt 2 passed, same commit (1 min) |
+| 3 | flaky | block/buzz-app | real | webkit shard failed in 'Functional journeys' on attempt 1, passed on attempt 2 |
+| 4 | flaky | w0otdev/V-Notch | real | Windows shard 1/4 failed on attempts 1 and 2 and passed on attempt 3, same commit (~18 min wasted) |
+| 5 | flaky | kingstacker/Libzora | real | 'Run quick portable tests' failed on attempt 1, passed on attempt 2, same commit |
+| 6 | flaky | k4z3x0r/kazexor-patches | intentional | the waste is real (failed Release, passed on rerun) but the advice is a retry wrapper around a publish step, which could double-publish; log expired so root cause unknown |
+| 7 | flaky | ruby/rubygems | real | jruby-on-Windows job failed in 'Install Dependencies' on attempt 2, passed on attempt 3 (transient install failure) |
+| 8 | flaky | jqknono/coding-plans-for-copilot | real | 'Deploy to GitHub Pages' failed and a later workflow_run of the same commit passed (tiny) |
+| 9 | flaky | ruby/rubygems | **false positive** | 'All rubygems jobs pass' is a gate job that fails only because an upstream job failed; the flake is the upstream job (sample 7), and a retry wrapper on the gate is meaningless |
+| 10 | no-cache | avivsinai/agent-message-queue | real | setup-node without cache + `npm ci` at the repo root, which has package-lock.json; `cache: npm` applies (estimate generous) |
+| 11 | no-cache | opengeos/anymap-ts | **false positive** | repo has no JS lockfile so `cache: npm` would error; uv cache is explicitly disabled (`enable-cache: false`) |
+| 12 | no-cache | drevops/vortex | **false positive** | installs run yarn/composer in .vortex/tests; the pasted `cache: npm` would not cache them (needs yarn + cache-dependency-path), so the claimed savings do not follow |
+| 13 | no-cache | Dicklesworthstone/frankenlibc | real | `cargo build --release` with no rust cache across 9 runs; Swatinem/rust-cache applies |
+| 14 | no-cache | ruby/rubygems | intentional | RubyGems/Bundler's own realworld tests exercise `bundle install` and setup-ruby; caching Bundler would defeat what is being tested |
+| 15 | no-cache | ruby/rubygems | **false positive** | setup-ruby was flagged only because `uv pip install` (a Python install) exists in the workflow, no Gemfile.lock at the root; the large estimate comes from that wrong association |
+| 16 | no-cache | hpoenixf/open-etf-agent | intentional | setup-node has `package-manager-cache: false` set deliberately |
+| 17 | no-cache | opengeos/anymap-ts | **false positive** | same as 11: no JS lockfile in the repo and uv cache explicitly disabled |
+| 18 | paths | drevops/vortex | **false positive** | the workflow labels merge conflicts after any push; a docs-only push can create a conflict, so a paths filter would break it |
+| 19 | paths | hpoenixf/open-etf-agent | **false positive** | the Verify workflow has a step 'Check reviewed six-layer documentation', so README changes do affect it |
+| 20 | paths | fb0sh/dsh-pentester | real | workflow runs biome lint, typecheck and tests (pnpm); docs-only pushes cost 1 min each (tiny) |
+| 21 | paths | Particular/docs.particular.net | **false positive** | the repo is the documentation site and 'Publish' publishes it; docs-only pushes are the point of the workflow |
+| 22 | paths | Dicklesworthstone/frankenlibc | real | README-only push ran the CI workflow (2 min); nothing in the workflow refers to docs (low confidence, as labelled) |
+| 23 | paths | efarsoft/DramaClip | real | docs/*.md and docs/**.xml pushes ran 10-13 min CI that has no docs step (one run also touched an image asset) |
+| 24 | paths | openfga/cli | real | README.md and docs/*.md push ran an 8-min build/test; workflow does not reference docs |
+| 25 | paths | SpeciesFileGroup/taxonworks | real | CHANGELOG.md, CLAUDE.md and ARCHITECTURE.md pushes ran 67-76 min builds |
+| 26 | duplicate | zakura-core/zakura | real | the Lint jobs (MSRV, fast lints, rust checks...) ran for the same commit under push and pull_request |
+| 27 | duplicate | w0otdev/V-Notch | real | full 25-min CI ran under push and pull_request for the same commit on `development` (the workflow listing `development` under push may be deliberate; the duplication still happened) |
+| 28 | duplicate | k4z3x0r/kazexor-patches | real | Build/Test and gates ran under push and pull_request for the same dev commit |
+| 29 | duplicate | lalalune/hyperliquid-source | real | the 200-280 min static-research job ran under both push and pull_request for the same commit; workflow is `on: [push, pull_request]` |
+| 30 | duplicate | k4z3x0r/kazexor-patches | real | CodeQL Analyze (java-kotlin 7-9 min) ran under both triggers for the same commit |
+| 31 | duplicate | zakura-core/zakura | real | Build crates (3 min) ran under both triggers for the same commit |
+| 32 | duplicate | zakura-core/zakura | intentional | only the cheap status-gate jobs ran twice; the heavy jobs are already event-guarded in the workflow, and gating jobs report required statuses per event |
+| 33 | cache-miss | kingstacker/Libzora | **false positive** | workflow already uses a lockfile-hash key with restore-keys, exactly the suggested fix; savings 1.3 min |
+| 34 | cache-miss | Parcha-ai/agentrun | **false positive** | `node-cache-*` keys are written by actions/setup-node (pnpm store cache), not by a hand-written actions/cache step |
+| 35 | cache-miss | Parcha-ai/agentrun | **false positive** | same as 34 |
+| 36 | cache-miss | SpeciesFileGroup/taxonworks | **false positive** | `codeql-trap-*` is CodeQL's own cache, managed by github/codeql-action |
+| 37 | superseded | EssentialsX/Essentials | real | a PR run was still running when a newer push to the same PR started; no concurrency group (1 min) |
+| 38 | superseded | krystianokris/aura-domu | real | three PR runs started within a minute of each other, each superseding the previous; concurrency fix is sound (4 min claimed is generous for sub-minute jobs) |
+| 39 | superseded | hpoenixf/open-etf-agent | real | consecutive pushes to one PR branch while the earlier 5-6 min Postgres run was still running |
+| 40 | superseded | hpoenixf/open-etf-agent | real | consecutive pushes to one PR branch while earlier 8-job runs were still running |

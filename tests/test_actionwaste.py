@@ -294,6 +294,50 @@ class Regressions(unittest.TestCase):
         self.assertEqual(D.cache_churn(data, FakeCtx(data)), [])
 
 
+class Policy(unittest.TestCase):
+    """Detectors under the 60% precision bar are opt-in; unmeasured ones are labelled suggestions."""
+
+    def _data(self):
+        txt = ("steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - run: npm ci\n")
+        r = run(0, 5, jobs=[])
+        r.jobs = [job(r.id, 0, 5, steps=[Step("Run npm ci", "success", T0, T0 + timedelta(seconds=120))])]
+        caches = [{"key": f"deps-Linux-{i:040x}", "created_at": "2026-12-01T10:00:00Z", "last_accessed_at": "2026-12-01T10:00:05Z"}
+                  for i in range(6)]
+        data = Data("o/r", 30, runs=[r], caches=caches)
+        return data, FakeCtx(data, {CI: txt})
+
+    def test_experimental_detectors_are_off_by_default(self):
+        data, ctx = self._data()
+        kinds = {f.kind for f in D.run_all(data, ctx)}
+        self.assertNotIn("no-cache", kinds)
+        self.assertNotIn("cache-miss", kinds)
+
+    def test_flag_enables_them_and_labels_them_as_suggestions(self):
+        data, ctx = self._data()
+        fs = D.run_all(data, ctx, include_experimental=True)
+        self.assertEqual({f.kind for f in fs}, {"no-cache", "cache-miss"})
+        self.assertTrue(all(f.suggestion for f in fs))
+        from actionwaste.report import finding_dict, to_markdown
+        pricing = Pricing(dict(FALLBACK_RATES), "t")
+        self.assertTrue(finding_dict(fs[0], pricing)["suggestion"])
+        self.assertIn("suggestion, review before applying", to_markdown(data, fs, pricing))
+
+    def test_default_findings_are_not_labelled_suggestions(self):
+        a, b = run(0, 10), run(3, 10)
+        data = Data("o/r", 30, runs=[a, b])
+        fs = D.run_all(data, FakeCtx(data, {CI: "on: push\njobs: {}"}))
+        self.assertTrue(fs and not any(f.suggestion for f in fs))
+
+    def test_cli_help_renders_and_has_the_flag(self):
+        from actionwaste.cli import build_parser
+        h = build_parser().format_help()
+        self.assertIn("--include-experimental", h)
+
+    def test_skipped_note_mentions_flag(self):
+        self.assertIn("--include-experimental", D.skipped_note(False))
+        self.assertIsNone(D.skipped_note(True))
+
+
 class Yaml(unittest.TestCase):
     def test_triggers_and_paths(self):
         self.assertEqual(Y.triggers("on: [push, pull_request]\njobs: {}"), {"push", "pull_request"})

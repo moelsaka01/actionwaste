@@ -34,7 +34,7 @@ def finding_dict(f, pricing):
         "kind": f.kind, "title": f.title, "workflow": f.workflow, "category": f.category,
         "heuristic": f.heuristic, "confidence": f.confidence,
         "minutes_saved": f.minutes, "cost_usd_estimate": round(pricing.cost(f.sku_minutes), 2),
-        "occurrences": f.count, "evidence": f.evidence, "explanation": f.explanation, "fix_yaml": f.fix_yaml,
+        "suggestion": f.suggestion, "occurrences": f.count, "evidence": f.evidence, "explanation": f.explanation, "fix_yaml": f.fix_yaml,
     }
 
 
@@ -47,7 +47,7 @@ def to_json(data, findings, pricing) -> str:
     return json.dumps({
         "repo": data.repo, "days": data.days, "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "private_repo": data.private, "runs_analysed": len(data.runs), "total_billable_minutes": total_minutes_run(data),
-        "pricing_source": pricing.source, "disclaimer": DISCLAIMER, "warnings": data.warnings,
+        "pricing_source": pricing.source, "disclaimer": DISCLAIMER, "warnings": data.warnings, "notes": data.notes,
         "totals": t, "findings": [finding_dict(f, pricing) for f in findings],
     }, indent=2)
 
@@ -62,6 +62,8 @@ def _tag(f):
         bits.append(f"HEURISTIC, confidence {f.confidence}")
     elif f.category == "estimated":
         bits.append(f"confidence {f.confidence}")
+    if f.suggestion:
+        bits.append("suggestion, review before applying")
     return ", ".join(bits)
 
 
@@ -77,7 +79,9 @@ def to_markdown(data, findings, pricing) -> str:
     L += [f"> {DISCLAIMER}", f"> Rates source: {pricing.source}.", ""]
     for w in data.warnings:
         L.append(f"> Warning: {w}")
-    if data.warnings:
+    for n in data.notes:
+        L.append(f"> Note: {n}")
+    if data.warnings or data.notes:
         L.append("")
     o, e = t["observed"], t["estimated"]
     L += ["## What you can save", "",
@@ -97,6 +101,8 @@ def to_markdown(data, findings, pricing) -> str:
               f"Type: {_tag(f)}. Workflow: `{f.workflow}`", ""]
         if f.heuristic:
             L += [f"> **Heuristic finding, confidence {f.confidence}.** Review before applying.", ""]
+        if f.suggestion:
+            L += ["> **Suggestion, review before applying.** This check's measured precision is below our bar or not yet measured (see examples/PRECISION.md).", ""]
         L += ["Paste this:", "", "```yaml", f.fix_yaml.rstrip(), "```", "", f.explanation, ""]
         if f.evidence:
             L += ["Evidence:"] + [f"- {x}" for x in f.evidence] + [""]
@@ -111,6 +117,8 @@ def to_terminal(data, findings, pricing) -> str:
     L = [f"actionwaste: {data.repo}  (last {data.days} days, {len(data.runs)} runs, {total:,} billable min)", ""]
     for w in data.warnings:
         L.append(f"warning: {w}")
+    for n in data.notes:
+        L.append(f"note: {n}")
     L += [f"Observed waste : {o['minutes']:>8,} min  {_money(o['cost_usd_estimate'])} (estimate)",
           f"Est. potential : {e['minutes']:>8,} min  {_money(e['cost_usd_estimate'])} (estimate, assumption-based)", ""]
     if not findings:

@@ -24,6 +24,7 @@ class Finding:
     evidence: list = field(default_factory=list)
     count: int = 0
     meta: dict = field(default_factory=dict)
+    suggestion: bool = False           # measured precision below the bar (or unmeasured): review before applying
 
     @property
     def minutes(self) -> float:
@@ -444,12 +445,31 @@ def slow_steps(data: Data, ctx: Context):
     return out
 
 
-ALL = [superseded_runs, flaky_jobs, duplicate_triggers, paths_filters, missing_caches, cache_churn, slow_steps]
+# Detectors whose measured precision was under 60% in the round-2 hand check (examples/PRECISION.md).
+# They are off by default and enabled with --include-experimental.
+EXPERIMENTAL = {
+    "no-cache": (missing_caches, "missing-dependency-cache check (measured precision 25%)"),
+    "cache-miss": (cache_churn, "cache-never-read check (measured precision 0%)"),
+}
+# No post-fix measurement yet: findings are shown, labelled "suggestion, review before applying".
+SUGGESTION_ONLY = {"slow-step"}
+DEFAULT = [superseded_runs, flaky_jobs, duplicate_triggers, paths_filters, slow_steps]
+ALL = DEFAULT + [fn for fn, _ in EXPERIMENTAL.values()]
 
 
-def run_all(data: Data, ctx: Context):
+def skipped_note(include_experimental: bool) -> str | None:
+    if include_experimental:
+        return None
+    return ("Not run by default: " + "; ".join(d for _, d in EXPERIMENTAL.values())
+            + ". Enable with --include-experimental.")
+
+
+def run_all(data: Data, ctx: Context, include_experimental: bool = False):
     findings = []
-    for d in ALL:
+    for d in (ALL if include_experimental else DEFAULT):
         findings.extend(d(data, ctx))
+    for f in findings:
+        if f.kind in EXPERIMENTAL or f.kind in SUGGESTION_ONLY:
+            f.suggestion = True
     findings.sort(key=lambda f: (f.category != "observed", -f.minutes))
     return findings

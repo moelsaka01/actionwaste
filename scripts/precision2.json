@@ -1,0 +1,81 @@
+{
+ "duplicate": {
+  "n": 7,
+  "real": 6,
+  "intentional": 1,
+  "false positive": 0,
+  "precision": 0.8571428571428571,
+  "lo": 0.48686549668097007,
+  "hi": 0.9743210440510253,
+  "obs_correct": 1.0,
+  "pool": 7
+ },
+ "superseded": {
+  "n": 4,
+  "real": 4,
+  "intentional": 0,
+  "false positive": 0,
+  "precision": 1.0,
+  "lo": 0.5100999795960008,
+  "hi": 1.0,
+  "obs_correct": 1.0,
+  "pool": 4
+ },
+ "flaky": {
+  "n": 9,
+  "real": 7,
+  "intentional": 1,
+  "false positive": 1,
+  "precision": 0.7777777777777778,
+  "lo": 0.4525833436728054,
+  "hi": 0.9367762376877727,
+  "obs_correct": 0.8888888888888888,
+  "pool": 28
+ },
+ "paths": {
+  "n": 8,
+  "real": 5,
+  "intentional": 0,
+  "false positive": 3,
+  "precision": 0.625,
+  "lo": 0.30573785458380187,
+  "hi": 0.863158240538479,
+  "obs_correct": 0.625,
+  "pool": 17
+ },
+ "no-cache": {
+  "n": 8,
+  "real": 2,
+  "intentional": 2,
+  "false positive": 4,
+  "precision": 0.25,
+  "lo": 0.07147768885802763,
+  "hi": 0.5907301208974108,
+  "obs_correct": 0.5,
+  "pool": 26
+ },
+ "cache-miss": {
+  "n": 4,
+  "real": 0,
+  "intentional": 0,
+  "false positive": 4,
+  "precision": 0.0,
+  "lo": 0.0,
+  "hi": 0.48990002040399916,
+  "obs_correct": 0.0,
+  "pool": 4
+ },
+ "ALL": {
+  "n": 40,
+  "real": 24,
+  "intentional": 4,
+  "false positive": 12,
+  "precision": 0.6,
+  "lo": 0.445956198273935,
+  "hi": 0.7365188938759863,
+  "obs_correct": 0.7
+ },
+ "weighted_all": 0.5686369509043928,
+ "weighted_default_on": 0.7571924603174603,
+ "frame": 86
+}

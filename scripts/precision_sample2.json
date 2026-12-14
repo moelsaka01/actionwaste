@@ -1,0 +1,597 @@
+{
+ "seed": 20261216,
+ "pool_sizes": {
+  "flaky": 28,
+  "no-cache": 26,
+  "paths": 17,
+  "superseded": 4,
+  "cache-miss": 4,
+  "duplicate": 7
+ },
+ "allocation": {
+  "flaky": 9,
+  "no-cache": 8,
+  "paths": 8,
+  "superseded": 4,
+  "cache-miss": 4,
+  "duplicate": 7
+ },
+ "sample": [
+  {
+   "repo": "SpeciesFileGroup/taxonworks",
+   "index": 0,
+   "kind": "flaky",
+   "title": "Flaky job 'deliver'",
+   "workflow": ".github/workflows/deliver.yml",
+   "minutes": 31,
+   "confidence": "high",
+   "evidence": [
+    "2 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'"
+   ],
+   "occurrences": 2,
+   "category": "observed"
+  },
+  {
+   "repo": "hpoenixf/open-etf-agent",
+   "index": 2,
+   "kind": "flaky",
+   "title": "Flaky job 'quickstart / Quickstart \u00b7 ubuntu-latest \u00b7 Node 26.11.1'",
+   "workflow": ".github/workflows/release.yml",
+   "minutes": 1,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'quickstart / Quickstart \u00b7 ubuntu-latest \u00b7 Node 26.11.1' failed and then passed without code changes; usually failing in step 'Build and extract the real release archive without dev dependencies'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "block/buzz-app",
+   "index": 1,
+   "kind": "flaky",
+   "title": "Flaky job 'Browser journeys (webkit, 2/18)'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 6,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'Browser journeys (webkit, 2/18)' failed and then passed without code changes; usually failing in step 'Functional journeys'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "w0otdev/V-Notch",
+   "index": 1,
+   "kind": "flaky",
+   "title": "Flaky job 'Windows tests (shard 1/4)'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 20,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'Windows tests (shard 1/4)' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "kingstacker/Libzora",
+   "index": 0,
+   "kind": "flaky",
+   "title": "Flaky job 'Linux'",
+   "workflow": ".github/workflows/cross-platform.yml",
+   "minutes": 3,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'Linux' failed and then passed without code changes; usually failing in step 'Run quick portable tests'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "k4z3x0r/kazexor-patches",
+   "index": 2,
+   "kind": "flaky",
+   "title": "Flaky job 'Release'",
+   "workflow": ".github/workflows/release.yml",
+   "minutes": 5,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'Release' failed and then passed without code changes; usually failing in step 'Release'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "ruby/rubygems",
+   "index": 0,
+   "kind": "flaky",
+   "title": "Flaky job 'Rubygems on Windows (jruby)'",
+   "workflow": ".github/workflows/rubygems.yml",
+   "minutes": 2,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'Rubygems on Windows (jruby)' failed and then passed without code changes; usually failing in step 'Install Dependencies'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "jqknono/coding-plans-for-copilot",
+   "index": 0,
+   "kind": "flaky",
+   "title": "Flaky job 'deploy'",
+   "workflow": ".github/workflows/deploy-pages.yml",
+   "minutes": 1,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'deploy' failed and then passed without code changes; usually failing in step 'Deploy to GitHub Pages'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "ruby/rubygems",
+   "index": 1,
+   "kind": "flaky",
+   "title": "Flaky job 'All rubygems jobs pass'",
+   "workflow": ".github/workflows/rubygems.yml",
+   "minutes": 1,
+   "confidence": "high",
+   "evidence": [
+    "1 commit(s) where 'All rubygems jobs pass' failed and then passed without code changes; usually failing in step 'check dependent jobs'"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "avivsinai/agent-message-queue",
+   "index": 0,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/ci.yml'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 10.2,
+   "confidence": "medium",
+   "evidence": [
+    "44 executions of 2 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm ci --legacy-peer-deps --ignore-scrip` with no dependency cache"
+   ],
+   "occurrences": 44,
+   "category": "estimated"
+  },
+  {
+   "repo": "opengeos/anymap-ts",
+   "index": 3,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/windows.yml'",
+   "workflow": ".github/workflows/windows.yml",
+   "minutes": 38.5,
+   "confidence": "medium",
+   "evidence": [
+    "248 executions of 3 setup/install step(s) took 55 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`"
+   ],
+   "occurrences": 248,
+   "category": "estimated"
+  },
+  {
+   "repo": "drevops/vortex",
+   "index": 3,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/vortex-test-common.yml'",
+   "workflow": ".github/workflows/vortex-test-common.yml",
+   "minutes": 15.5,
+   "confidence": "medium",
+   "evidence": [
+    "181 executions of 2 setup/install step(s) took 22 min in total: actions/setup-node without `cache`; `yarn install --frozen-lockfile` with no dependency cache; `composer install` with no dependency cache"
+   ],
+   "occurrences": 181,
+   "category": "estimated"
+  },
+  {
+   "repo": "Dicklesworthstone/frankenlibc",
+   "index": 0,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/legacy-host-dns.yml'",
+   "workflow": ".github/workflows/legacy-host-dns.yml",
+   "minutes": 12.4,
+   "confidence": "medium",
+   "evidence": [
+    "9 executions of 1 setup/install step(s) took 18 min in total: `cargo build --release -p frankenlibc-abi` with no dependency cache"
+   ],
+   "occurrences": 9,
+   "category": "estimated"
+  },
+  {
+   "repo": "ruby/rubygems",
+   "index": 4,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/realworld-bundler.yml'",
+   "workflow": ".github/workflows/realworld-bundler.yml",
+   "minutes": 90.0,
+   "confidence": "medium",
+   "evidence": [
+    "960 executions of 2 setup/install step(s) took 129 min in total: ruby/setup-ruby without `bundler-cache`; `../../../../bin/bundle install` with no dependency cache"
+   ],
+   "occurrences": 960,
+   "category": "estimated"
+  },
+  {
+   "repo": "ruby/rubygems",
+   "index": 2,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/ubuntu-lint.yml'",
+   "workflow": ".github/workflows/ubuntu-lint.yml",
+   "minutes": 160.5,
+   "confidence": "medium",
+   "evidence": [
+    "1271 executions of 3 setup/install step(s) took 229 min in total: astral-sh/setup-uv without `enable-cache`; `uv pip install -r .github/workflows/lint` with no dependency cache; ruby/setup-ruby without `bundler-cache`"
+   ],
+   "occurrences": 1271,
+   "category": "estimated"
+  },
+  {
+   "repo": "hpoenixf/open-etf-agent",
+   "index": 6,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/verify.yml'",
+   "workflow": ".github/workflows/verify.yml",
+   "minutes": 29.6,
+   "confidence": "medium",
+   "evidence": [
+    "674 executions of 2 setup/install step(s) took 42 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache"
+   ],
+   "occurrences": 674,
+   "category": "estimated"
+  },
+  {
+   "repo": "opengeos/anymap-ts",
+   "index": 0,
+   "kind": "no-cache",
+   "title": "Dependency setup without a cache in '.github/workflows/ubuntu.yml'",
+   "workflow": ".github/workflows/ubuntu.yml",
+   "minutes": 39.1,
+   "confidence": "medium",
+   "evidence": [
+    "297 executions of 4 setup/install step(s) took 56 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`; `uv pip install pytest pytest-cov nbmake ` with no dependency cache"
+   ],
+   "occurrences": 297,
+   "category": "estimated"
+  },
+  {
+   "repo": "drevops/vortex",
+   "index": 6,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'Label merge conflicts'",
+   "workflow": ".github/workflows/label-merge-conflict.yml",
+   "minutes": 1,
+   "confidence": "low",
+   "evidence": [
+    "1 of 9 runs with known changed files touched only docs/media files, e.g. .vortex/docs/content/development/variables.mdx"
+   ],
+   "occurrences": 1,
+   "category": "estimated"
+  },
+  {
+   "repo": "hpoenixf/open-etf-agent",
+   "index": 8,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'Verify'",
+   "workflow": ".github/workflows/verify.yml",
+   "minutes": 19,
+   "confidence": "low",
+   "evidence": [
+    "1 of 7 runs with known changed files touched only docs/media files, e.g. README.md, README.zh-CN.md"
+   ],
+   "occurrences": 1,
+   "category": "estimated"
+  },
+  {
+   "repo": "fb0sh/dsh-pentester",
+   "index": 0,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'Quality'",
+   "workflow": ".github/workflows/quality.yml",
+   "minutes": 7,
+   "confidence": "high",
+   "evidence": [
+    "7 of 26 runs with known changed files touched only docs/media files, e.g. README.en.md, README.md, docs/dsh-research/00-brief.md, docs/dsh-research/assets/key-findings.md"
+   ],
+   "occurrences": 7,
+   "category": "estimated"
+  },
+  {
+   "repo": "Particular/docs.particular.net",
+   "index": 3,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'Publish'",
+   "workflow": ".github/workflows/publish-samples.yml",
+   "minutes": 14,
+   "confidence": "high",
+   "evidence": [
+    "8 of 10 runs with known changed files touched only docs/media files, e.g. .github/skills/particular-docs-review/SKILL.md, README.md, transports/google-pub-sub/topology.md, transports/google-pub-sub/transaction-support.md"
+   ],
+   "occurrences": 8,
+   "category": "estimated"
+  },
+  {
+   "repo": "Dicklesworthstone/frankenlibc",
+   "index": 1,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'FrankenLibC CI'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 2,
+   "confidence": "low",
+   "evidence": [
+    "1 of 26 runs with known changed files touched only docs/media files, e.g. README.md"
+   ],
+   "occurrences": 1,
+   "category": "estimated"
+  },
+  {
+   "repo": "efarsoft/DramaClip",
+   "index": 3,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'CI'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 82,
+   "confidence": "high",
+   "evidence": [
+    "7 of 60 runs with known changed files touched only docs/media files, e.g. desktop/src/assets/images/wechat-group.jpg, docs/images/wechat-group.png, docs/wechat-drafts/dramaclip-product-intro.xml, docs/wechat-drafts/dramaclip-wechat-drafts.xml"
+   ],
+   "occurrences": 7,
+   "category": "estimated"
+  },
+  {
+   "repo": "openfga/cli",
+   "index": 0,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'Build, Test and Publish'",
+   "workflow": ".github/workflows/main.yaml",
+   "minutes": 8,
+   "confidence": "low",
+   "evidence": [
+    "1 of 6 runs with known changed files touched only docs/media files, e.g. README.md, docs/MAPPING_USE_CASES.md"
+   ],
+   "occurrences": 1,
+   "category": "estimated"
+  },
+  {
+   "repo": "SpeciesFileGroup/taxonworks",
+   "index": 1,
+   "kind": "paths",
+   "title": "Runs on changes that can't affect 'build'",
+   "workflow": ".github/workflows/build.yml",
+   "minutes": 218,
+   "confidence": "medium",
+   "evidence": [
+    "3 of 25 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md"
+   ],
+   "occurrences": 3,
+   "category": "estimated"
+  },
+  {
+   "repo": "zakura-core/zakura",
+   "index": 0,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'Lint'",
+   "workflow": ".github/workflows/lint.yml",
+   "minutes": 13,
+   "confidence": "high",
+   "evidence": [
+    "commit da225f9 on 'release/testnet-checkpoint-update': MSRV, fast lints, header conformance, lint success, rust checks, supply chain ran in push run #49218607668 and again in pull_request run #49218613046"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "w0otdev/V-Notch",
+   "index": 0,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'CI'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 233,
+   "confidence": "high",
+   "evidence": [
+    "commit 5f246c6 on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, Windo ran in push run #48988124054 and again in pull_request run #48988127988",
+    "commit b9f128b on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, Windo ran in push run #48974823297 and again in pull_request run #48974827290",
+    "commit cd402de on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, valid ran in push run #48959947786 and again in pull_request run #48959952709",
+    "commit 5d04b32 on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, valid ran in push run #48959548000 and again in pull_request run #48959551675"
+   ],
+   "occurrences": 19,
+   "category": "observed"
+  },
+  {
+   "repo": "k4z3x0r/kazexor-patches",
+   "index": 1,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'CI'",
+   "workflow": ".github/workflows/ci.yml",
+   "minutes": 20,
+   "confidence": "high",
+   "evidence": [
+    "commit a17ace5 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49223922725 and again in pull_request run #49223928657",
+    "commit f22e45d on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49220588911 and again in pull_request run #49220595564",
+    "commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623",
+    "commit 3d092d0 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49216876527 and again in pull_request run #49216883055"
+   ],
+   "occurrences": 4,
+   "category": "observed"
+  },
+  {
+   "repo": "lalalune/hyperliquid-source",
+   "index": 1,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'Verify research inputs'",
+   "workflow": ".github/workflows/verify.yml",
+   "minutes": 417,
+   "confidence": "high",
+   "evidence": [
+    "commit 33a92a0 on 'codex/3906-callback-reads': static-research ran in push run #49051386020 and again in pull_request run #49051530507",
+    "commit 36e1c27 on 'codex/node115-decimal-and-tokio': static-research ran in push run #49051125954 and again in pull_request run #49051166885"
+   ],
+   "occurrences": 2,
+   "category": "observed"
+  },
+  {
+   "repo": "k4z3x0r/kazexor-patches",
+   "index": 0,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'CodeQL'",
+   "workflow": ".github/workflows/codeql.yml",
+   "minutes": 25,
+   "confidence": "high",
+   "evidence": [
+    "commit a17ace5 on 'dev': Analyze ran in push run #49223922700 and again in pull_request run #49223928734",
+    "commit f22e45d on 'dev': Analyze ran in push run #49220588919 and again in pull_request run #49220595619",
+    "commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693",
+    "commit 3d092d0 on 'dev': Analyze ran in push run #49216876468 and again in pull_request run #49216883018"
+   ],
+   "occurrences": 4,
+   "category": "observed"
+  },
+  {
+   "repo": "zakura-core/zakura",
+   "index": 2,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'Test Crate Build'",
+   "workflow": ".github/workflows/test-crates.yml",
+   "minutes": 4,
+   "confidence": "high",
+   "evidence": [
+    "commit da225f9 on 'release/testnet-checkpoint-update': Build crates, test crate build success ran in push run #49218607754 and again in pull_request run #49218613117"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "zakura-core/zakura",
+   "index": 3,
+   "kind": "duplicate",
+   "title": "Duplicate push + pull_request runs in 'Zakura E2E'",
+   "workflow": ".github/workflows/zakura-e2e.yml",
+   "minutes": 2,
+   "confidence": "medium",
+   "evidence": [
+    "commit da225f9 on 'release/testnet-checkpoint-update': detect zakura-relevant changes, zakura e2e success ran in push run #49218607807 and again in pull_request run #49218613108"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "kingstacker/Libzora",
+   "index": 1,
+   "kind": "cache-miss",
+   "title": "Cache 'nuget-v1-Linux-X64' is written but almost never reused",
+   "workflow": "(cache key: nuget-v1-Linux-X64)",
+   "minutes": 1.3,
+   "confidence": "low",
+   "evidence": [
+    "7 of 8 caches with this key prefix were never read after being saved"
+   ],
+   "occurrences": 7,
+   "category": "estimated"
+  },
+  {
+   "repo": "Parcha-ai/agentrun",
+   "index": 3,
+   "kind": "cache-miss",
+   "title": "Cache 'node-cache-macOS-arm64-pnpm' is written but almost never reused",
+   "workflow": "(cache key: node-cache-macOS-arm64-pnpm)",
+   "minutes": 1.8,
+   "confidence": "low",
+   "evidence": [
+    "6 of 7 caches with this key prefix were never read after being saved"
+   ],
+   "occurrences": 6,
+   "category": "estimated"
+  },
+  {
+   "repo": "Parcha-ai/agentrun",
+   "index": 4,
+   "kind": "cache-miss",
+   "title": "Cache 'node-cache-Linux-arm64-pnpm' is written but almost never reused",
+   "workflow": "(cache key: node-cache-Linux-arm64-pnpm)",
+   "minutes": 1.5,
+   "confidence": "low",
+   "evidence": [
+    "5 of 6 caches with this key prefix were never read after being saved"
+   ],
+   "occurrences": 5,
+   "category": "estimated"
+  },
+  {
+   "repo": "SpeciesFileGroup/taxonworks",
+   "index": 3,
+   "kind": "cache-miss",
+   "title": "Cache 'codeql-trap-1-2.27.6-javascript' is written but almost never reused",
+   "workflow": "(cache key: codeql-trap-1-2.27.6-javascript)",
+   "minutes": 10.7,
+   "confidence": "low",
+   "evidence": [
+    "32 of 42 caches with this key prefix were never read after being saved"
+   ],
+   "occurrences": 32,
+   "category": "estimated"
+  },
+  {
+   "repo": "EssentialsX/Essentials",
+   "index": 0,
+   "kind": "superseded",
+   "title": "Superseded runs in 'Build Pull Request'",
+   "workflow": ".github/workflows/build-pr.yml",
+   "minutes": 1,
+   "confidence": "high",
+   "evidence": [
+    "run #49184971136 (pull_request on perf/command-tree-optimisation) was still running when a newer push started run #49185084748"
+   ],
+   "occurrences": 1,
+   "category": "observed"
+  },
+  {
+   "repo": "krystianokris/aura-domu",
+   "index": 0,
+   "kind": "superseded",
+   "title": "Superseded runs in 'Validate'",
+   "workflow": ".github/workflows/validate.yml",
+   "minutes": 4,
+   "confidence": "high",
+   "evidence": [
+    "run #49111043396 (pull_request on docs/readme-showcase) was still running when a newer push started run #49111070547",
+    "run #49111070547 (pull_request on docs/readme-showcase) was still running when a newer push started run #49111095543"
+   ],
+   "occurrences": 2,
+   "category": "observed"
+  },
+  {
+   "repo": "hpoenixf/open-etf-agent",
+   "index": 0,
+   "kind": "superseded",
+   "title": "Superseded runs in 'PostgreSQL runtime qualification'",
+   "workflow": ".github/workflows/postgres-runtime.yml",
+   "minutes": 29,
+   "confidence": "high",
+   "evidence": [
+    "run #49216498837 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49216934024",
+    "run #49216934024 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49217399261",
+    "run #49217399261 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49217757168",
+    "run #49217757168 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49218075555"
+   ],
+   "occurrences": 8,
+   "category": "observed"
+  },
+  {
+   "repo": "hpoenixf/open-etf-agent",
+   "index": 1,
+   "kind": "superseded",
+   "title": "Superseded runs in 'Verify'",
+   "workflow": ".github/workflows/verify.yml",
+   "minutes": 23,
+   "confidence": "high",
+   "evidence": [
+    "run #49217757047 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49218075531",
+    "run #49218075531 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49218285522",
+    "run #49223457838 (pull_request on wip/dot-pg-only-workspace) was still running when a newer push started run #49223572996"
+   ],
+   "occurrences": 3,
+   "category": "observed"
+  }
+ ]
+}

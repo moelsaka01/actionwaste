@@ -79,3 +79,34 @@ run under both triggers (sample 14) are still reported (the explanation says to 
 | 23 | no-cache | avivsinai/agent-message-queue | **false positive** | setup-node plus a global CLI install (`npm install --global`); no lockfile, cache: npm would error | no |
 | 24 | no-cache | Parcha-ai/agentrun | **false positive** | setup-node only runs a script; nothing is installed so a cache saves nothing | no |
 | 25 | no-cache | avivsinai/agent-message-queue | **false positive** | global `npm install -g` flagged; setup-go v7 already caches by default | no |
+
+---
+
+# Round 2: precision of the fixed tool
+
+## Method (written and committed before the sample was drawn)
+
+**Population.** All findings in `examples/batch/*/report.json` (the 40-repo batch, regenerated after the round-1 fixes), minus the
+25 findings already hand-checked in round 1 (matched on repo + detector + title). All 40 repos count, including the three kept out of the showcase.
+
+**Seed and size.** Seed `20261216` (chosen before looking at any finding), sample size 40, `scripts/draw_sample2.py`. Findings are listed in a fixed order
+(repos alphabetically, then report order) and drawn with Python's `random.Random(seed).sample`.
+
+**Stratification.** By detector. Each detector gets 5 findings, or its whole pool if it has fewer. The remaining slots go one at a time, round-robin, to detectors
+that still have findings, largest pool first, until the sample has 40. The allocation is a function of the pool sizes only.
+
+**Hand-check.** Every sampled finding is checked against the raw run, job and step data and the workflow file as GitHub serves them (`scripts/inspect_finding.py`,
+`scripts/wf.py` and `gh api`). The check is not blind (I see the tool's claim first). **Nothing is changed during the check**: no detector edits, no re-draws.
+Bugs noticed are logged as "found after" for a later version. When I cannot establish that the waste is real from the data, I record the more conservative verdict.
+
+**Verdicts.**
+- **real**: the waste occurred as described, and applying the suggested change (after the review the report asks for) would be sound and would save the minutes claimed, within reason.
+- **intentional**: the observation is true but the workflow does it on purpose, or the suggested change would break something the project relies on.
+- **false positive**: the detector's claim is wrong (the described waste did not happen, the evidence was misread, or the suggested change cannot apply).
+
+**Statistic.** Precision = real / sampled, per detector and overall, with a 95% Wilson score interval. A secondary figure, "observation correct", counts real + intentional.
+The overall figure is reported both as the raw sample rate and re-weighted by how often each detector fires in the population (the sample is stratified, so the raw rate over-weights rare detectors).
+Samples per detector are small, so the intervals are wide and are the honest result.
+
+**Decision rule (set in advance).** A detector whose precision point estimate is under 60% gets its findings labelled "suggestion, review before applying" in reports,
+or is turned off by default behind a flag. The decision and the reasoning are recorded with the results.

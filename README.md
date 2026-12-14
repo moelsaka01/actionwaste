@@ -40,6 +40,15 @@ fixes were made *after* this measurement and have not been re-measured. Method, 
 
 **What it will not do:** make a big claim about savings. On 40 public repos the median waste was **0.19%** of billable minutes. Most pipelines are fine; this is for finding the few things that are not.
 
+## Known limits
+
+Two checks that run by default have known weak spots (found in our own hand check, [examples/PRECISION.md](examples/PRECISION.md)). Treat their findings as leads to read, not changes to apply blindly.
+
+- **Docs-only path changes (`paths` finding).** The check guesses that a workflow does not need to run for changes to docs, images or similar files. It can be wrong when the documentation *is* the product (a docs-site build or publish), when a step validates documentation under a name the check does not recognise, or when a workflow depends on repository state (for example a merge-conflict labeler). It is labelled heuristic with a confidence level, and 3 of 8 sampled findings were false positives.
+- **Duplicate status-gate jobs (`duplicate` finding).** Cheap "gate" or aggregator jobs that report a required check on both `push` and `pull_request` are sometimes deliberate, but can be flagged as duplicates. The finding says when it may be intentional; check whether a branch-protection rule needs the job on both events before limiting a trigger.
+
+Also: it only sees the most recent runs (100 by default), so results shift at the edges between runs, and costs are estimates.
+
 ## Where this helps
 
 actionwaste pays off on **private repositories with billed minutes**. Public repositories run free on standard hosted runners, so for them

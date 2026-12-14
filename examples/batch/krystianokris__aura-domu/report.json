@@ -1,10 +1,10 @@
 {
   "repo": "krystianokris/aura-domu",
   "days": 30,
-  "generated": "2026-12-14T05:26:21+00:00",
+  "generated": "2026-12-14T06:49:53+00:00",
   "private_repo": false,
   "runs_analysed": 94,
-  "total_billable_minutes": 237,
+  "total_billable_minutes": 238,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
@@ -14,8 +14,8 @@
       "cost_usd_estimate": 0.02
     },
     "estimated": {
-      "minutes": 1.3,
-      "cost_usd_estimate": 0.01
+      "minutes": 0,
+      "cost_usd_estimate": 0
     }
   },
   "findings": [
@@ -35,22 +35,6 @@
       ],
       "explanation": "2 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
       "fix_yaml": "# add at the top level of .github/workflows/validate.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/validate.yml'",
-      "workflow": ".github/workflows/validate.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 1.3,
-      "cost_usd_estimate": 0.01,
-      "occurrences": 53,
-      "evidence": [
-        "53 executions of 1 setup/install step(s) took 2 min in total: actions/setup-node without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/validate.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
     }
   ]
 }

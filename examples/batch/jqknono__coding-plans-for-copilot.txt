@@ -8,7 +8,7 @@ Wrote examples\batch\jqknono__coding-plans-for-copilot\report.md and examples\ba
 actionwaste: jqknono/coding-plans-for-copilot  (last 30 days, 100 runs, 337 billable min)
 
 Observed waste :        1 min  ~$0.01 (estimate)
-Est. potential :      5.4 min  ~$0.03 (estimate, assumption-based)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
 1. Flaky job 'deploy'  [observed]
    saves ~1 min (~$0.01 est.)  in .github/workflows/deploy-pages.yml
@@ -21,25 +21,5 @@ Est. potential :      5.4 min  ~$0.03 (estimate, assumption-based)
          timeout_minutes: 10
          max_attempts: 2
          command: <the command from the original step>
-
-2. Dependency setup without a cache in '.github/workflows/create-version-tag.yml'  [estimated, confidence medium]
-   saves ~2.7 min (~$0.02 est.)  in .github/workflows/create-version-tag.yml
-   74 executions of 1 setup/install step(s) took 4 min in total: actions/setup-node without `cache`
-   fix:
-     # in .github/workflows/create-version-tag.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
-
-3. Dependency setup without a cache in '.github/workflows/publish-marketplace.yml'  [estimated, confidence medium]
-   saves ~2.7 min (~$0.02 est.)  in .github/workflows/publish-marketplace.yml
-   74 executions of 1 setup/install step(s) took 4 min in total: actions/setup-node without `cache`
-   fix:
-     # in .github/workflows/publish-marketplace.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

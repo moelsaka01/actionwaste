@@ -5,7 +5,7 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\VoX__lod-server-support\report.md and examples\batch\VoX__lod-server-support\report.json
-actionwaste: VoX/lod-server-support  (last 30 days, 100 runs, 457 billable min)
+actionwaste: VoX/lod-server-support  (last 30 days, 100 runs, 473 billable min)
 
 Observed waste :        1 min  ~$0.01 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)

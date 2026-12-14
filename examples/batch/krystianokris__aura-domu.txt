@@ -5,10 +5,10 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\krystianokris__aura-domu\report.md and examples\batch\krystianokris__aura-domu\report.json
-actionwaste: krystianokris/aura-domu  (last 30 days, 94 runs, 237 billable min)
+actionwaste: krystianokris/aura-domu  (last 30 days, 94 runs, 238 billable min)
 
 Observed waste :        4 min  ~$0.02 (estimate)
-Est. potential :      1.3 min  ~$0.01 (estimate, assumption-based)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
 1. Superseded runs in 'Validate'  [observed]
    saves ~4 min (~$0.02 est.)  in .github/workflows/validate.yml
@@ -18,15 +18,5 @@ Est. potential :      1.3 min  ~$0.01 (estimate, assumption-based)
      concurrency:
        group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
        cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
-2. Dependency setup without a cache in '.github/workflows/validate.yml'  [estimated, confidence medium]
-   saves ~1.3 min (~$0.01 est.)  in .github/workflows/validate.yml
-   53 executions of 1 setup/install step(s) took 2 min in total: actions/setup-node without `cache`
-   fix:
-     # in .github/workflows/validate.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,6 +1,6 @@
 # actionwaste report: ruby/rubygems
 
-Last 30 days, 94 completed runs analysed (8,163 billable minutes). Generated 2026-12-14.
+Last 30 days, 97 completed runs analysed (8,783 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -10,27 +10,24 @@ Last 30 days, 94 completed runs analysed (8,163 billable minutes). Generated 202
 ## What you can save
 
 - **Observed waste:** 3 min (~$0.03 est.), 0.0% of analysed minutes
-- **Estimated further savings (assumption-based):** 500.3 min (~$6.50 est.)
+- **Estimated further savings (assumption-based):** 345.7 min (~$4.52 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'Rubygems on Windows' | 2 | ~$0.02 | observed |
+| 1 | Flaky job 'Rubygems on Windows (jruby)' | 2 | ~$0.02 | observed |
 | 2 | Flaky job 'All rubygems jobs pass' | 1 | ~$0.01 | observed |
-| 3 | Dependency setup without a cache in '.github/workflows/ubuntu-lint.yml' | 153.8 | ~$2.09 | estimated, confidence medium |
-| 4 | Dependency setup without a cache in '.github/workflows/install-rubygems.yml' | 91.1 | ~$1.16 | estimated, confidence medium |
-| 5 | Dependency setup without a cache in '.github/workflows/realworld-bundler.yml' | 86.1 | ~$1.09 | estimated, confidence medium |
-| 6 | Dependency setup without a cache in '.github/workflows/benchmark.yml' | 84.3 | ~$1.08 | estimated, confidence medium |
-| 7 | Dependency setup without a cache in '.github/workflows/system-rubygems-bundler.yml' | 84.3 | ~$1.08 | estimated, confidence medium |
-| 8 | Dependency setup without a cache in '.github/workflows/ruby-core.yml' | 0.7 | ~$0.00 | estimated, confidence medium |
+| 3 | Dependency setup without a cache in '.github/workflows/ubuntu-lint.yml' | 160.5 | ~$2.16 | estimated, confidence medium |
+| 4 | Dependency setup without a cache in '.github/workflows/install-rubygems.yml' | 95.2 | ~$1.22 | estimated, confidence medium |
+| 5 | Dependency setup without a cache in '.github/workflows/realworld-bundler.yml' | 90.0 | ~$1.14 | estimated, confidence medium |
 
-## 1. Flaky job 'Rubygems on Windows'
+## 1. Flaky job 'Rubygems on Windows (jruby)'
 
 **Saves about 2 min (~$0.02 est.)** over this window. Type: observed. Workflow: `.github/workflows/rubygems.yml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/rubygems.yml, job 'Rubygems on Windows': wrap the unstable step (stop-gap, then fix the root cause)
+# in .github/workflows/rubygems.yml, job 'Rubygems on Windows (jruby)': wrap the unstable step (stop-gap, then fix the root cause)
 - name: Install Dependencies
   uses: nick-fields/retry@v3
   with:
@@ -42,7 +39,7 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 1 commit(s) where 'Rubygems on Windows' failed and then passed without code changes; usually failing in step 'Install Dependencies'
+- 1 commit(s) where 'Rubygems on Windows (jruby)' failed and then passed without code changes; usually failing in step 'Install Dependencies'
 
 ## 2. Flaky job 'All rubygems jobs pass'
 
@@ -67,7 +64,7 @@ Evidence:
 
 ## 3. Dependency setup without a cache in '.github/workflows/ubuntu-lint.yml'
 
-**Saves about 153.8 min (~$2.09 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/ubuntu-lint.yml`
+**Saves about 160.5 min (~$2.16 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/ubuntu-lint.yml`
 
 Paste this:
 
@@ -90,11 +87,11 @@ Paste this:
 Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
 
 Evidence:
-- 1238 executions of 3 setup/install step(s) took 220 min in total: astral-sh/setup-uv without `enable-cache`; `uv pip install -r .github/workflows/lint` with no dependency cache; ruby/setup-ruby without `bundler-cache`
+- 1271 executions of 3 setup/install step(s) took 229 min in total: astral-sh/setup-uv without `enable-cache`; `uv pip install -r .github/workflows/lint` with no dependency cache; ruby/setup-ruby without `bundler-cache`
 
 ## 4. Dependency setup without a cache in '.github/workflows/install-rubygems.yml'
 
-**Saves about 91.1 min (~$1.16 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/install-rubygems.yml`
+**Saves about 95.2 min (~$1.22 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/install-rubygems.yml`
 
 Paste this:
 
@@ -119,11 +116,11 @@ Paste this:
 Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
 
 Evidence:
-- 1150 executions of 7 setup/install step(s) took 130 min in total: ruby/setup-ruby without `bundler-cache`; `bundle install --help | grep -q BUNDLE-I` with no dependency cache; `sudo rm $(which man) && bundle install -` with no dependency cache; actions/setup-java without `cache`; `../bin/bundle install` with no dependency cache
+- 1182 executions of 7 setup/install step(s) took 136 min in total: ruby/setup-ruby without `bundler-cache`; `bundle install --help | grep -q BUNDLE-I` with no dependency cache; `sudo rm $(which man) && bundle install -` with no dependency cache; actions/setup-java without `cache`; `../bin/bundle install` with no dependency cache
 
 ## 5. Dependency setup without a cache in '.github/workflows/realworld-bundler.yml'
 
-**Saves about 86.1 min (~$1.09 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/realworld-bundler.yml`
+**Saves about 90.0 min (~$1.14 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/realworld-bundler.yml`
 
 Paste this:
 
@@ -143,61 +140,7 @@ Paste this:
 Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
 
 Evidence:
-- 931 executions of 2 setup/install step(s) took 123 min in total: ruby/setup-ruby without `bundler-cache`; `../../../../bin/bundle install` with no dependency cache
-
-## 6. Dependency setup without a cache in '.github/workflows/benchmark.yml'
-
-**Saves about 84.3 min (~$1.08 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/benchmark.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/benchmark.yml
-- uses: ruby/setup-ruby@v1
-  with:
-    bundler-cache: true
-```
-
-Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
-
-Evidence:
-- 919 executions of 1 setup/install step(s) took 120 min in total: ruby/setup-ruby without `bundler-cache`
-
-## 7. Dependency setup without a cache in '.github/workflows/system-rubygems-bundler.yml'
-
-**Saves about 84.3 min (~$1.08 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/system-rubygems-bundler.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/system-rubygems-bundler.yml
-- uses: ruby/setup-ruby@v1
-  with:
-    bundler-cache: true
-```
-
-Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
-
-Evidence:
-- 919 executions of 1 setup/install step(s) took 120 min in total: ruby/setup-ruby without `bundler-cache`
-
-## 8. Dependency setup without a cache in '.github/workflows/ruby-core.yml'
-
-**Saves about 0.7 min (~$0.00 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/ruby-core.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/ruby-core.yml
-- uses: ruby/setup-ruby@v1
-  with:
-    bundler-cache: true
-```
-
-Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
-
-Evidence:
-- 56 executions of 1 setup/install step(s) took 1 min in total: ruby/setup-ruby without `bundler-cache`
+- 960 executions of 2 setup/install step(s) took 129 min in total: ruby/setup-ruby without `bundler-cache`; `../../../../bin/bundle install` with no dependency cache
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

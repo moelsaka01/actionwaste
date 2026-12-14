@@ -1,7 +1,7 @@
 {
   "repo": "w0otdev/V-Notch",
   "days": 30,
-  "generated": "2026-12-14T06:14:27+00:00",
+  "generated": "2026-12-14T06:52:41+00:00",
   "private_repo": false,
   "runs_analysed": 100,
   "total_billable_minutes": 1300,
@@ -40,19 +40,35 @@
     },
     {
       "kind": "flaky",
-      "title": "Flaky job 'Windows tests'",
+      "title": "Flaky job 'Windows tests (shard 1/4)'",
       "workflow": ".github/workflows/ci.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 26,
-      "cost_usd_estimate": 0.26,
+      "minutes_saved": 20,
+      "cost_usd_estimate": 0.2,
       "occurrences": 1,
       "evidence": [
-        "1 commit(s) where 'Windows tests' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'"
+        "1 commit(s) where 'Windows tests (shard 1/4)' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/ci.yml, job 'Windows tests': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run unit test shard 1\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Windows tests (shard 1/4)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run unit test shard 1\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Windows tests (shard 2/4)'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 6,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Windows tests (shard 2/4)' failed and then passed without code changes; usually failing in step 'Run unit test shard 2'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Windows tests (shard 2/4)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run unit test shard 2\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "flaky",

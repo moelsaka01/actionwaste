@@ -5,10 +5,10 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\efarsoft__DramaClip\report.md and examples\batch\efarsoft__DramaClip\report.json
-actionwaste: efarsoft/DramaClip  (last 30 days, 100 runs, 11,195 billable min)
+actionwaste: efarsoft/DramaClip  (last 30 days, 100 runs, 1,100 billable min)
 
 Observed waste :       16 min  ~$0.14 (estimate)
-Est. potential :       61 min  ~$0.49 (estimate, assumption-based)
+Est. potential :       82 min  ~$0.68 (estimate, assumption-based)
 
 1. Flaky job '发布前完整 CI 门禁 / desktop + protocol（lint / typecheck / test）'  [observed]
    saves ~6 min (~$0.06 est.)  in .github/workflows/release.yml
@@ -47,8 +47,8 @@ Est. potential :       61 min  ~$0.49 (estimate, assumption-based)
          command: <the command from the original step>
 
 4. Runs on changes that can't affect 'CI'  [estimated, HEURISTIC, confidence high]
-   saves ~61 min (~$0.49 est.)  in .github/workflows/ci.yml
-   5 of 59 runs with known changed files touched only docs/media files, e.g. README.md, desktop/src/assets/images/wechat-group.jpg, docs/images/wechat-group.png, docs/research/2026-12-09-r5-2b-emotion-curve.md
+   saves ~82 min (~$0.68 est.)  in .github/workflows/ci.yml
+   7 of 60 runs with known changed files touched only docs/media files, e.g. desktop/src/assets/images/wechat-group.jpg, docs/images/wechat-group.png, docs/wechat-drafts/dramaclip-product-intro.xml, docs/wechat-drafts/dramaclip-wechat-drafts.xml
    fix:
      # add under the push / pull_request triggers in .github/workflows/ci.yml
      on:

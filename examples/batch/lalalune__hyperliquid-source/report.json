@@ -1,17 +1,17 @@
 {
   "repo": "lalalune/hyperliquid-source",
   "days": 30,
-  "generated": "2026-12-14T05:23:37+00:00",
+  "generated": "2026-12-14T06:49:57+00:00",
   "private_repo": false,
   "runs_analysed": 96,
-  "total_billable_minutes": 81368,
+  "total_billable_minutes": 11329,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 5932,
-      "cost_usd_estimate": 35.59
+      "minutes": 873,
+      "cost_usd_estimate": 5.24
     },
     "estimated": {
       "minutes": 0,
@@ -20,58 +20,38 @@
   },
   "findings": [
     {
-      "kind": "duplicate",
-      "title": "Duplicate push + pull_request runs in 'Verify research inputs'",
-      "workflow": ".github/workflows/verify.yml",
-      "category": "observed",
-      "heuristic": false,
-      "confidence": "high",
-      "minutes_saved": 3312,
-      "cost_usd_estimate": 19.87,
-      "occurrences": 9,
-      "evidence": [
-        "commit 19fded7 on 'codex/node115-rocksdb-width-guards': static-research ran in push run #49051509505 and again in pull_request run #49051575819",
-        "commit 33a92a0 on 'codex/3906-callback-reads': static-research ran in push run #49051386020 and again in pull_request run #49051530507",
-        "commit 36e1c27 on 'codex/node115-decimal-and-tokio': static-research ran in push run #49051125954 and again in pull_request run #49051166885",
-        "commit d74edd7 on 'codex/3906-async-transition-unwind': static-research ran in push run #49050874085 and again in pull_request run #49050925540"
-      ],
-      "explanation": "9 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
-      "fix_yaml": "# replace the `on:` block in .github/workflows/verify.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
-    },
-    {
       "kind": "superseded",
       "title": "Superseded runs in 'Verify research inputs'",
       "workflow": ".github/workflows/verify.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 2716,
-      "cost_usd_estimate": 16.3,
-      "occurrences": 6,
+      "minutes_saved": 456,
+      "cost_usd_estimate": 2.74,
+      "occurrences": 2,
       "evidence": [
-        "run #49058195182 (pull_request on fix/node-list-teardown-native-width-0900) was still running when a newer push started run #49065043802",
-        "run #49048731398 (push on codex/node115-action-wire) was still running when a newer push started run #49050394066",
-        "run #49050394066 (push on codex/node115-action-wire) was still running when a newer push started run #49051244832",
-        "run #49049375372 (pull_request on codex/3906-snapshot-selection) was still running when a newer push started run #49049814891"
+        "run #49058224155 (pull_request on fix/three-buffer-teardown-native-width-0900) was still running when a newer push started run #49065063236",
+        "run #49050394066 (push on codex/node115-action-wire) was still running when a newer push started run #49051244832"
       ],
-      "explanation": "6 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "explanation": "2 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
       "fix_yaml": "# add at the top level of .github/workflows/verify.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n"
     },
     {
-      "kind": "flaky",
-      "title": "Flaky job 'static-research'",
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'Verify research inputs'",
       "workflow": ".github/workflows/verify.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 230,
-      "cost_usd_estimate": 1.38,
-      "occurrences": 1,
+      "minutes_saved": 417,
+      "cost_usd_estimate": 2.5,
+      "occurrences": 2,
       "evidence": [
-        "1 commit(s) where 'static-research' failed and then passed without code changes; usually failing in step 'Run make verify fde-index test catalogue-check index reproduce'"
+        "commit 33a92a0 on 'codex/3906-callback-reads': static-research ran in push run #49051386020 and again in pull_request run #49051530507",
+        "commit 36e1c27 on 'codex/node115-decimal-and-tokio': static-research ran in push run #49051125954 and again in pull_request run #49051166885"
       ],
-      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/verify.yml, job 'static-research': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run make verify fde-index test catalogue-check index reproduce\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "explanation": "2 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/verify.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # actionwaste report: dreamlonglll/mini-term
 
-Last 30 days, 98 completed runs analysed (6,143 billable minutes). Generated 2026-12-14.
+Last 30 days, 98 completed runs analysed (6,104 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -9,38 +9,15 @@ Last 30 days, 98 completed runs analysed (6,143 billable minutes). Generated 202
 
 ## What you can save
 
-- **Observed waste:** 36 min (~$1.76 est.), 0.6% of analysed minutes
+- **Observed waste:** 9 min (~$0.09 est.), 0.1% of analysed minutes
 - **Estimated further savings (assumption-based):** 1 min (~$0.01 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'Warm release' | 26 | ~$1.61 | observed |
-| 2 | Flaky job 'Windows check' | 9 | ~$0.09 | observed |
-| 3 | Flaky job 'package-release' | 1 | ~$0.06 | observed |
-| 4 | Runs on changes that can't affect 'Mobile Release (Android + iOS)' | 1 | ~$0.01 | estimated, HEURISTIC, confidence low |
+| 1 | Flaky job 'Windows check' | 9 | ~$0.09 | observed |
+| 2 | Runs on changes that can't affect 'Mobile Release (Android + iOS)' | 1 | ~$0.01 | estimated, HEURISTIC, confidence low |
 
-## 1. Flaky job 'Warm release'
-
-**Saves about 26 min (~$1.61 est.)** over this window. Type: observed. Workflow: `.github/workflows/cache-warm.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/cache-warm.yml, job 'Warm release': wrap the unstable step (stop-gap, then fix the root cause)
-- name: Build GPUI app (+ syntax pack)
-  uses: nick-fields/retry@v3
-  with:
-    timeout_minutes: 10
-    max_attempts: 2
-    command: <the command from the original step>
-```
-
-These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
-
-Evidence:
-- 1 commit(s) where 'Warm release' failed and then passed without code changes; usually failing in step 'Build GPUI app (+ syntax pack)'
-
-## 2. Flaky job 'Windows check'
+## 1. Flaky job 'Windows check'
 
 **Saves about 9 min (~$0.09 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
@@ -61,28 +38,7 @@ These failures were wasted runs: the same commit passed later. Retry the unstabl
 Evidence:
 - 1 commit(s) where 'Windows check' failed and then passed without code changes; usually failing in step 'Cargo test (crates without gpui)'
 
-## 3. Flaky job 'package-release'
-
-**Saves about 1 min (~$0.06 est.)** over this window. Type: observed. Workflow: `.github/workflows/release.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/release.yml, job 'package-release': wrap the unstable step (stop-gap, then fix the root cause)
-- name: Download desktop build artifact
-  uses: nick-fields/retry@v3
-  with:
-    timeout_minutes: 10
-    max_attempts: 2
-    command: <the command from the original step>
-```
-
-These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
-
-Evidence:
-- 1 commit(s) where 'package-release' failed and then passed without code changes; usually failing in step 'Download desktop build artifact'
-
-## 4. Runs on changes that can't affect 'Mobile Release (Android + iOS)'
+## 2. Runs on changes that can't affect 'Mobile Release (Android + iOS)'
 
 **Saves about 1 min (~$0.01 est.)** over this window. Type: estimated, HEURISTIC, confidence low. Workflow: `.github/workflows/mobile-release.yml`
 

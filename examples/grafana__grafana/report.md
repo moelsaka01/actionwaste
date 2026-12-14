@@ -14,19 +14,19 @@ Last 30 days, 187 completed runs analysed (2,706 billable minutes). Generated 20
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'Compatibility' | 17 | ~$0.10 | observed |
+| 1 | Flaky job 'Compatibility (Enterprise) / Run' | 17 | ~$0.10 | observed |
 | 2 | Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused | 7.8 | ~$0.05 | estimated, confidence low |
 | 3 | Cache 'e2e-build-backend-Linux' is written but almost never reused | 6.3 | ~$0.04 | estimated, confidence low |
 | 4 | Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused | 5.1 | ~$0.03 | estimated, confidence low |
 
-## 1. Flaky job 'Compatibility'
+## 1. Flaky job 'Compatibility (Enterprise) / Run'
 
 **Saves about 17 min (~$0.10 est.)** over this window. Type: observed. Workflow: `.github/workflows/pr-test-compat.yml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/pr-test-compat.yml, job 'Compatibility': wrap the unstable step (stop-gap, then fix the root cause)
+# in .github/workflows/pr-test-compat.yml, job 'Compatibility (Enterprise) / Run': wrap the unstable step (stop-gap, then fix the root cause)
 - name: <the failing step>
   uses: nick-fields/retry@v3
   with:
@@ -38,7 +38,7 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 1 commit(s) where 'Compatibility' failed and then passed without code changes
+- 1 commit(s) where 'Compatibility (Enterprise) / Run' failed and then passed without code changes
 
 ## 2. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused
 

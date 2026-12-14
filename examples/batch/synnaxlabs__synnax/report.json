@@ -1,39 +1,39 @@
 {
   "repo": "synnaxlabs/synnax",
   "days": 30,
-  "generated": "2026-12-14T05:29:45+00:00",
+  "generated": "2026-12-14T06:51:49+00:00",
   "private_repo": false,
-  "runs_analysed": 93,
-  "total_billable_minutes": 75,
+  "runs_analysed": 100,
+  "total_billable_minutes": 81,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 0,
+      "minutes": 1,
       "cost_usd_estimate": 0
     },
     "estimated": {
-      "minutes": 74.0,
-      "cost_usd_estimate": 0.44
+      "minutes": 0,
+      "cost_usd_estimate": 0
     }
   },
   "findings": [
     {
-      "kind": "cache-miss",
-      "title": "Cache 'buildkit-blob-1-sha256:' is written but almost never reused",
-      "workflow": "(cache key: buildkit-blob-1-sha256:)",
-      "category": "estimated",
+      "kind": "flaky",
+      "title": "Flaky job 'Label'",
+      "workflow": ".github/workflows/label.classify.yaml",
+      "category": "observed",
       "heuristic": false,
-      "confidence": "low",
-      "minutes_saved": 74.0,
-      "cost_usd_estimate": 0.44,
-      "occurrences": 74,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0,
+      "occurrences": 1,
       "evidence": [
-        "74 of 74 caches with this key prefix were never read after being saved"
+        "1 commit(s) where 'Label' failed and then passed without code changes; usually failing in step 'Classify'"
       ],
-      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
-      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-buildkit-blob-1-sha256:-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-buildkit-blob-1-sha256:-\n"
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/label.classify.yaml, job 'Label': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Classify\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     }
   ]
 }

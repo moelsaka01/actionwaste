@@ -1,17 +1,17 @@
 {
   "repo": "k4z3x0r/kazexor-patches",
   "days": 30,
-  "generated": "2026-12-14T05:39:10+00:00",
+  "generated": "2026-12-14T06:52:31+00:00",
   "private_repo": false,
-  "runs_analysed": 85,
-  "total_billable_minutes": 422,
+  "runs_analysed": 83,
+  "total_billable_minutes": 467,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 63,
-      "cost_usd_estimate": 0.38
+      "minutes": 50,
+      "cost_usd_estimate": 0.3
     },
     "estimated": {
       "minutes": 0,
@@ -26,16 +26,16 @@
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 31,
-      "cost_usd_estimate": 0.19,
-      "occurrences": 6,
+      "minutes_saved": 25,
+      "cost_usd_estimate": 0.15,
+      "occurrences": 4,
       "evidence": [
+        "commit a17ace5 on 'dev': Analyze ran in push run #49223922700 and again in pull_request run #49223928734",
+        "commit f22e45d on 'dev': Analyze ran in push run #49220588919 and again in pull_request run #49220595619",
         "commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693",
-        "commit 3d092d0 on 'dev': Analyze ran in push run #49216876468 and again in pull_request run #49216883018",
-        "commit cbfb789 on 'dev': Analyze ran in push run #49214642182 and again in pull_request run #49214646766",
-        "commit dd568c1 on 'dev': Analyze ran in push run #49210659144 and again in pull_request run #49210665082"
+        "commit 3d092d0 on 'dev': Analyze ran in push run #49216876468 and again in pull_request run #49216883018"
       ],
-      "explanation": "6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "explanation": "4 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
       "fix_yaml": "# replace the `on:` block in .github/workflows/codeql.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
     },
     {
@@ -45,16 +45,16 @@
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 27,
-      "cost_usd_estimate": 0.16,
-      "occurrences": 6,
+      "minutes_saved": 20,
+      "cost_usd_estimate": 0.12,
+      "occurrences": 4,
       "evidence": [
+        "commit a17ace5 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49223922725 and again in pull_request run #49223928657",
+        "commit f22e45d on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49220588911 and again in pull_request run #49220595564",
         "commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623",
-        "commit 3d092d0 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49216876527 and again in pull_request run #49216883055",
-        "commit cbfb789 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49214642290 and again in pull_request run #49214646599",
-        "commit dd568c1 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49210659143 and again in pull_request run #49210665070"
+        "commit 3d092d0 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49216876527 and again in pull_request run #49216883055"
       ],
-      "explanation": "6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "explanation": "4 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
       "fix_yaml": "# replace the `on:` block in .github/workflows/ci.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
     },
     {

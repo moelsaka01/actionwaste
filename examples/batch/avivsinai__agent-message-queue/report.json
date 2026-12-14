@@ -1,10 +1,10 @@
 {
   "repo": "avivsinai/agent-message-queue",
   "days": 30,
-  "generated": "2026-12-14T05:30:56+00:00",
+  "generated": "2026-12-14T06:50:47+00:00",
   "private_repo": false,
   "runs_analysed": 100,
-  "total_billable_minutes": 604,
+  "total_billable_minutes": 598,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
@@ -14,8 +14,8 @@
       "cost_usd_estimate": 0
     },
     "estimated": {
-      "minutes": 11.2,
-      "cost_usd_estimate": 0.07
+      "minutes": 10.2,
+      "cost_usd_estimate": 0.06
     }
   },
   "findings": [
@@ -28,60 +28,12 @@
       "confidence": "medium",
       "minutes_saved": 10.2,
       "cost_usd_estimate": 0.06,
-      "occurrences": 43,
+      "occurrences": 44,
       "evidence": [
-        "43 executions of 2 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm ci --legacy-peer-deps --ignore-scrip` with no dependency cache"
+        "44 executions of 2 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm ci --legacy-peer-deps --ignore-scrip` with no dependency cache"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/ci.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/board-plugin.yml'",
-      "workflow": ".github/workflows/board-plugin.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 0.6,
-      "cost_usd_estimate": 0.0,
-      "occurrences": 25,
-      "evidence": [
-        "25 executions of 2 setup/install step(s) took 1 min in total: actions/setup-node without `cache`; `npm install --global --no-fund --no-audi` with no dependency cache"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/board-plugin.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/release.yml'",
-      "workflow": ".github/workflows/release.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 0.3,
-      "cost_usd_estimate": 0.0,
-      "occurrences": 7,
-      "evidence": [
-        "7 executions of 2 setup/install step(s) took 0 min in total: actions/setup-node without `cache`; `npm install -g skild@0.13.1` with no dependency cache"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/release.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/release-please.yml'",
-      "workflow": ".github/workflows/release-please.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 0.1,
-      "cost_usd_estimate": 0.0,
-      "occurrences": 4,
-      "evidence": [
-        "4 executions of 1 setup/install step(s) took 0 min in total: actions/setup-node without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/release-please.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
     }
   ]
 }

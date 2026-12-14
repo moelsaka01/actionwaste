@@ -1,31 +1,21 @@
 {
   "repo": "SpeciesFileGroup/taxonworks",
   "days": 30,
-  "generated": "2026-12-14T06:08:09+00:00",
+  "generated": "2026-12-14T06:52:23+00:00",
   "private_repo": false,
-  "runs_analysed": 92,
-  "total_billable_minutes": 2908,
+  "runs_analysed": 100,
+  "total_billable_minutes": 3243,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
-  "warnings": [
-    "Skipped run 47608737439: jobs unavailable (None).",
-    "Skipped run 47600232692: jobs unavailable (None).",
-    "Skipped run 47493598868: jobs unavailable (None).",
-    "Skipped run 47481090407: jobs unavailable (None).",
-    "Skipped run 47446325327: jobs unavailable (None).",
-    "Skipped run 47446325210: jobs unavailable (None).",
-    "Skipped run 47446229278: jobs unavailable (None).",
-    "Skipped run 47446208948: jobs unavailable (None).",
-    "Cache list unavailable (None); cache-churn check skipped."
-  ],
+  "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 45,
-      "cost_usd_estimate": 0.27
+      "minutes": 31,
+      "cost_usd_estimate": 0.19
     },
     "estimated": {
-      "minutes": 257.2,
-      "cost_usd_estimate": 1.54
+      "minutes": 294.7,
+      "cost_usd_estimate": 1.77
     }
   },
   "findings": [
@@ -36,30 +26,14 @@
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 26,
-      "cost_usd_estimate": 0.16,
-      "occurrences": 1,
+      "minutes_saved": 31,
+      "cost_usd_estimate": 0.19,
+      "occurrences": 2,
       "evidence": [
-        "1 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'"
+        "2 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
       "fix_yaml": "# in .github/workflows/deliver.yml, job 'deliver': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Login to DockerHub\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
-    },
-    {
-      "kind": "flaky",
-      "title": "Flaky job 'build'",
-      "workflow": ".github/workflows/build.yml",
-      "category": "observed",
-      "heuristic": false,
-      "confidence": "high",
-      "minutes_saved": 19,
-      "cost_usd_estimate": 0.11,
-      "occurrences": 1,
-      "evidence": [
-        "1 commit(s) where 'build' failed and then passed without code changes; usually failing in step 'Run tests'"
-      ],
-      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/build.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "paths",
@@ -72,26 +46,42 @@
       "cost_usd_estimate": 1.31,
       "occurrences": 3,
       "evidence": [
-        "3 of 23 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md"
+        "3 of 25 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md"
       ],
       "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
       "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/build.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
     },
     {
-      "kind": "slow-step",
-      "title": "Slow step 'Build the Docker image' in job 'deliver'",
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'deliver'",
       "workflow": ".github/workflows/deliver.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "medium",
+      "minutes_saved": 66,
+      "cost_usd_estimate": 0.4,
+      "occurrences": 3,
+      "evidence": [
+        "3 of 24 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/deliver.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'codeql-trap-1-2.27.6-javascript' is written but almost never reused",
+      "workflow": "(cache key: codeql-trap-1-2.27.6-javascript)",
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 39.2,
-      "cost_usd_estimate": 0.24,
-      "occurrences": 34,
+      "minutes_saved": 10.7,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 32,
       "evidence": [
-        "median 2.1 min, 78 min total over 34 runs"
+        "32 of 42 caches with this key prefix were never read after being saved"
       ],
-      "explanation": "Docker builds can reuse layers through the GitHub cache backend (assumed ~50% faster on warm cache).",
-      "fix_yaml": "# .github/workflows/deliver.yml, job 'deliver'\n# in the docker/build-push-action step\n  with:\n    cache-from: type=gha\n    cache-to: type=gha,mode=max\n"
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-\n"
     }
   ]
 }

@@ -5,40 +5,28 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\lalalune__hyperliquid-source\report.md and examples\batch\lalalune__hyperliquid-source\report.json
-actionwaste: lalalune/hyperliquid-source  (last 30 days, 96 runs, 81,368 billable min)
+actionwaste: lalalune/hyperliquid-source  (last 30 days, 96 runs, 11,329 billable min)
 
-Observed waste :    5,932 min  ~$35.59 (estimate)
+Observed waste :      873 min  ~$5.24 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
-1. Duplicate push + pull_request runs in 'Verify research inputs'  [observed]
-   saves ~3,312 min (~$19.87 est.)  in .github/workflows/verify.yml
-   commit 19fded7 on 'codex/node115-rocksdb-width-guards': static-research ran in push run #49051509505 and again in pull_request run #49051575819
-   fix:
-     # replace the `on:` block in .github/workflows/verify.yml
-     on:
-       push:
-         branches: [main]
-       pull_request:
-
-2. Superseded runs in 'Verify research inputs'  [observed]
-   saves ~2,716 min (~$16.30 est.)  in .github/workflows/verify.yml
-   run #49058195182 (pull_request on fix/node-list-teardown-native-width-0900) was still running when a newer push started run #49065043802
+1. Superseded runs in 'Verify research inputs'  [observed]
+   saves ~456 min (~$2.74 est.)  in .github/workflows/verify.yml
+   run #49058224155 (pull_request on fix/three-buffer-teardown-native-width-0900) was still running when a newer push started run #49065063236
    fix:
      # add at the top level of .github/workflows/verify.yml
      concurrency:
        group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
        cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-3. Flaky job 'static-research'  [observed]
-   saves ~230 min (~$1.38 est.)  in .github/workflows/verify.yml
-   1 commit(s) where 'static-research' failed and then passed without code changes; usually failing in step 'Run make verify fde-index test catalogue-check index reproduce'
+2. Duplicate push + pull_request runs in 'Verify research inputs'  [observed]
+   saves ~417 min (~$2.50 est.)  in .github/workflows/verify.yml
+   commit 33a92a0 on 'codex/3906-callback-reads': static-research ran in push run #49051386020 and again in pull_request run #49051530507
    fix:
-     # in .github/workflows/verify.yml, job 'static-research': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Run make verify fde-index test catalogue-check index reproduce
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
+     # replace the `on:` block in .github/workflows/verify.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,6 +1,6 @@
 # actionwaste report: k4z3x0r/kazexor-patches
 
-Last 30 days, 85 completed runs analysed (422 billable minutes). Generated 2026-12-14.
+Last 30 days, 83 completed runs analysed (467 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -9,18 +9,18 @@ Last 30 days, 85 completed runs analysed (422 billable minutes). Generated 2026-
 
 ## What you can save
 
-- **Observed waste:** 63 min (~$0.38 est.), 14.9% of analysed minutes
+- **Observed waste:** 50 min (~$0.30 est.), 10.7% of analysed minutes
 - **Estimated further savings (assumption-based):** 0 min (~$0.00 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Duplicate push + pull_request runs in 'CodeQL' | 31 | ~$0.19 | observed |
-| 2 | Duplicate push + pull_request runs in 'CI' | 27 | ~$0.16 | observed |
+| 1 | Duplicate push + pull_request runs in 'CodeQL' | 25 | ~$0.15 | observed |
+| 2 | Duplicate push + pull_request runs in 'CI' | 20 | ~$0.12 | observed |
 | 3 | Flaky job 'Release' | 5 | ~$0.03 | observed |
 
 ## 1. Duplicate push + pull_request runs in 'CodeQL'
 
-**Saves about 31 min (~$0.19 est.)** over this window. Type: observed. Workflow: `.github/workflows/codeql.yml`
+**Saves about 25 min (~$0.15 est.)** over this window. Type: observed. Workflow: `.github/workflows/codeql.yml`
 
 Paste this:
 
@@ -32,17 +32,17 @@ on:
   pull_request:
 ```
 
-6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
+4 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
 
 Evidence:
+- commit a17ace5 on 'dev': Analyze ran in push run #49223922700 and again in pull_request run #49223928734
+- commit f22e45d on 'dev': Analyze ran in push run #49220588919 and again in pull_request run #49220595619
 - commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693
 - commit 3d092d0 on 'dev': Analyze ran in push run #49216876468 and again in pull_request run #49216883018
-- commit cbfb789 on 'dev': Analyze ran in push run #49214642182 and again in pull_request run #49214646766
-- commit dd568c1 on 'dev': Analyze ran in push run #49210659144 and again in pull_request run #49210665082
 
 ## 2. Duplicate push + pull_request runs in 'CI'
 
-**Saves about 27 min (~$0.16 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+**Saves about 20 min (~$0.12 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
 Paste this:
 
@@ -54,13 +54,13 @@ on:
   pull_request:
 ```
 
-6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
+4 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
 
 Evidence:
+- commit a17ace5 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49223922725 and again in pull_request run #49223928657
+- commit f22e45d on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49220588911 and again in pull_request run #49220595564
 - commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623
 - commit 3d092d0 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49216876527 and again in pull_request run #49216883055
-- commit cbfb789 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49214642290 and again in pull_request run #49214646599
-- commit dd568c1 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49210659143 and again in pull_request run #49210665070
 
 ## 3. Flaky job 'Release'
 

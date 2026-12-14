@@ -20,11 +20,11 @@ Est. potential :    124.2 min  ~$1.17 (estimate, assumption-based)
          branches: [master]
        pull_request:
 
-2. Flaky job 'Windows tests'  [observed]
-   saves ~26 min (~$0.26 est.)  in .github/workflows/ci.yml
-   1 commit(s) where 'Windows tests' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'
+2. Flaky job 'Windows tests (shard 1/4)'  [observed]
+   saves ~20 min (~$0.20 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'Windows tests (shard 1/4)' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'
    fix:
-     # in .github/workflows/ci.yml, job 'Windows tests': wrap the unstable step (stop-gap, then fix the root cause)
+     # in .github/workflows/ci.yml, job 'Windows tests (shard 1/4)': wrap the unstable step (stop-gap, then fix the root cause)
      - name: Run unit test shard 1
        uses: nick-fields/retry@v3
        with:
@@ -32,7 +32,19 @@ Est. potential :    124.2 min  ~$1.17 (estimate, assumption-based)
          max_attempts: 2
          command: <the command from the original step>
 
-3. Flaky job 'validate'  [observed]
+3. Flaky job 'Windows tests (shard 2/4)'  [observed]
+   saves ~6 min (~$0.06 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'Windows tests (shard 2/4)' failed and then passed without code changes; usually failing in step 'Run unit test shard 2'
+   fix:
+     # in .github/workflows/ci.yml, job 'Windows tests (shard 2/4)': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run unit test shard 2
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Flaky job 'validate'  [observed]
    saves ~2 min (~$0.01 est.)  in .github/workflows/ci.yml
    1 commit(s) where 'validate' failed and then passed without code changes; usually failing in step 'Require all applicable checks'
    fix:
@@ -44,7 +56,7 @@ Est. potential :    124.2 min  ~$1.17 (estimate, assumption-based)
          max_attempts: 2
          command: <the command from the original step>
 
-4. Runs on changes that can't affect 'CI'  [estimated, HEURISTIC, confidence medium]
+5. Runs on changes that can't affect 'CI'  [estimated, HEURISTIC, confidence medium]
    saves ~119 min (~$1.14 est.)  in .github/workflows/ci.yml
    2 of 39 runs with known changed files touched only docs/media files, e.g. docs/PRIVACY_POLICY.md, docs/PRIVACY_POLICY_VI.md, docs/TERMS_OF_SERVICE.md, docs/TERMS_OF_SERVICE_VI.md
    fix:
@@ -57,7 +69,7 @@ Est. potential :    124.2 min  ~$1.17 (estimate, assumption-based)
          paths-ignore:
            - 'docs/**'
 
-5. Cache 'ci-success-v1' is written but almost never reused  [estimated, confidence low]
+6. Cache 'ci-success-v1' is written but almost never reused  [estimated, confidence low]
    saves ~5.2 min (~$0.03 est.)  in (cache key: ci-success-v1)
    24 of 24 caches with this key prefix were never read after being saved
    fix:

@@ -1,7 +1,7 @@
 {
   "repo": "grafana/grafana",
   "days": 30,
-  "generated": "2026-12-14T06:19:23+00:00",
+  "generated": "2026-12-14T06:55:19+00:00",
   "private_repo": false,
   "runs_analysed": 187,
   "total_billable_minutes": 2706,
@@ -21,7 +21,7 @@
   "findings": [
     {
       "kind": "flaky",
-      "title": "Flaky job 'Compatibility'",
+      "title": "Flaky job 'Compatibility (Enterprise) / Run'",
       "workflow": ".github/workflows/pr-test-compat.yml",
       "category": "observed",
       "heuristic": false,
@@ -30,10 +30,10 @@
       "cost_usd_estimate": 0.1,
       "occurrences": 1,
       "evidence": [
-        "1 commit(s) where 'Compatibility' failed and then passed without code changes"
+        "1 commit(s) where 'Compatibility (Enterprise) / Run' failed and then passed without code changes"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/pr-test-compat.yml, job 'Compatibility': wrap the unstable step (stop-gap, then fix the root cause)\n- name: <the failing step>\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/pr-test-compat.yml, job 'Compatibility (Enterprise) / Run': wrap the unstable step (stop-gap, then fix the root cause)\n- name: <the failing step>\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "cache-miss",

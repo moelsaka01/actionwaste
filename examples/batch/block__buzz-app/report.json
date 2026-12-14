@@ -1,22 +1,21 @@
 {
   "repo": "block/buzz-app",
   "days": 30,
-  "generated": "2026-12-14T05:34:57+00:00",
+  "generated": "2026-12-14T06:53:39+00:00",
   "private_repo": false,
-  "runs_analysed": 93,
-  "total_billable_minutes": 27357,
+  "runs_analysed": 96,
+  "total_billable_minutes": 28001,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [
     "Skipped run 49210688502: jobs unavailable (502).",
     "Skipped run 49208371204: jobs unavailable (502).",
-    "Skipped run 49207145082: jobs unavailable (502).",
-    "Skipped run 49201206494: jobs unavailable (502)."
+    "Skipped run 49207145082: jobs unavailable (502)."
   ],
   "totals": {
     "observed": {
-      "minutes": 524,
-      "cost_usd_estimate": 3.14
+      "minutes": 29,
+      "cost_usd_estimate": 0.17
     },
     "estimated": {
       "minutes": 0,
@@ -26,51 +25,67 @@
   "findings": [
     {
       "kind": "flaky",
-      "title": "Flaky job 'Browser journeys'",
+      "title": "Flaky job 'Browser journeys (chromium, 7/11)'",
       "workflow": ".github/workflows/ci.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 342,
-      "cost_usd_estimate": 2.05,
-      "occurrences": 27,
+      "minutes_saved": 13,
+      "cost_usd_estimate": 0.08,
+      "occurrences": 2,
       "evidence": [
-        "27 commit(s) where 'Browser journeys' failed and then passed without code changes; usually failing in step 'Functional journeys'"
+        "2 commit(s) where 'Browser journeys (chromium, 7/11)' failed and then passed without code changes; usually failing in step 'Functional journeys'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/ci.yml, job 'Browser journeys': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Functional journeys\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Browser journeys (chromium, 7/11)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Functional journeys\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "flaky",
-      "title": "Flaky job 'Flake check'",
+      "title": "Flaky job 'Browser journeys (webkit, 2/18)'",
       "workflow": ".github/workflows/ci.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 118,
-      "cost_usd_estimate": 0.71,
-      "occurrences": 11,
+      "minutes_saved": 6,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 1,
       "evidence": [
-        "11 commit(s) where 'Flake check' failed and then passed without code changes; usually failing in step 'Repeat changed Vitest tests'"
+        "1 commit(s) where 'Browser journeys (webkit, 2/18)' failed and then passed without code changes; usually failing in step 'Functional journeys'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/ci.yml, job 'Flake check': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Repeat changed Vitest tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Browser journeys (webkit, 2/18)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Functional journeys\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "flaky",
-      "title": "Flaky job 'JavaScript'",
+      "title": "Flaky job 'Browser journeys (webkit, 9/18)'",
       "workflow": ".github/workflows/ci.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 64,
-      "cost_usd_estimate": 0.38,
-      "occurrences": 13,
+      "minutes_saved": 6,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 1,
       "evidence": [
-        "13 commit(s) where 'JavaScript' failed and then passed without code changes; usually failing in step 'Vitest shard'"
+        "1 commit(s) where 'Browser journeys (webkit, 9/18)' failed and then passed without code changes; usually failing in step 'Functional journeys'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/ci.yml, job 'JavaScript': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Vitest shard\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Browser journeys (webkit, 9/18)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Functional journeys\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'JavaScript (2/8)'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 4,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'JavaScript (2/8)' failed and then passed without code changes; usually failing in step 'Vitest shard'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'JavaScript (2/8)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Vitest shard\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     }
   ]
 }

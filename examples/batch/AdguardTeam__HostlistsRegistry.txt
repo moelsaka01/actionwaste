@@ -8,7 +8,7 @@ Wrote examples\batch\AdguardTeam__HostlistsRegistry\report.md and examples\batch
 actionwaste: AdguardTeam/HostlistsRegistry  (last 30 days, 100 runs, 267 billable min)
 
 Observed waste :        1 min  ~$0.01 (estimate)
-Est. potential :     37.6 min  ~$0.23 (estimate, assumption-based)
+Est. potential :     37.8 min  ~$0.23 (estimate, assumption-based)
 
 1. Flaky job 'Build Hostlists Registry'  [observed]
    saves ~1 min (~$0.01 est.)  in .github/workflows/workflow.yml
@@ -23,8 +23,8 @@ Est. potential :     37.6 min  ~$0.23 (estimate, assumption-based)
          command: <the command from the original step>
 
 2. Dependency setup without a cache in '.github/workflows/workflow.yml'  [estimated, confidence medium]
-   saves ~37.6 min (~$0.23 est.)  in .github/workflows/workflow.yml
-   175 executions of 4 setup/install step(s) took 54 min in total: actions/setup-node without `cache`; `yarn install` with no dependency cache; `yarn lint` with no dependency cache; `yarn compose` with no dependency cache
+   saves ~37.8 min (~$0.23 est.)  in .github/workflows/workflow.yml
+   176 executions of 4 setup/install step(s) took 54 min in total: actions/setup-node without `cache`; `yarn install` with no dependency cache; `yarn lint` with no dependency cache; `yarn compose` with no dependency cache
    fix:
      # in .github/workflows/workflow.yml
      - uses: actions/setup-node@v4

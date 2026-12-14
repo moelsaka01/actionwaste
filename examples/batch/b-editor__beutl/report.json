@@ -1,39 +1,39 @@
 {
   "repo": "b-editor/beutl",
   "days": 30,
-  "generated": "2026-12-14T06:14:28+00:00",
+  "generated": "2026-12-14T06:52:42+00:00",
   "private_repo": false,
   "runs_analysed": 100,
-  "total_billable_minutes": 4135,
+  "total_billable_minutes": 4093,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 57,
-      "cost_usd_estimate": 0.34
+      "minutes": 10,
+      "cost_usd_estimate": 0.06
     },
     "estimated": {
-      "minutes": 67.6,
-      "cost_usd_estimate": 0.71
+      "minutes": 0,
+      "cost_usd_estimate": 0
     }
   },
   "findings": [
     {
       "kind": "flaky",
-      "title": "Flaky job 'test'",
+      "title": "Flaky job 'test (ui-a-c, false)'",
       "workflow": ".github/workflows/dotnet.yml",
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 56,
-      "cost_usd_estimate": 0.34,
-      "occurrences": 4,
+      "minutes_saved": 9,
+      "cost_usd_estimate": 0.05,
+      "occurrences": 1,
       "evidence": [
-        "4 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Test'"
+        "1 commit(s) where 'test (ui-a-c, false)' failed and then passed without code changes; usually failing in step 'Test'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/dotnet.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Test\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+      "fix_yaml": "# in .github/workflows/dotnet.yml, job 'test (ui-a-c, false)': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Test\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
       "kind": "flaky",
@@ -50,22 +50,6 @@
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
       "fix_yaml": "# in .github/workflows/dotnet.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Require successful build and tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/format-check.yml'",
-      "workflow": ".github/workflows/format-check.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 67.6,
-      "cost_usd_estimate": 0.71,
-      "occurrences": 694,
-      "evidence": [
-        "694 executions of 1 setup/install step(s) took 97 min in total: actions/setup-dotnet without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/format-check.yml\n- uses: actions/setup-dotnet@<keep>\n  with:\n    cache: true   # dotnet\n"
     }
   ]
 }

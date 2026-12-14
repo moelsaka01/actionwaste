@@ -5,20 +5,21 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\synnaxlabs__synnax\report.md and examples\batch\synnaxlabs__synnax\report.json
-actionwaste: synnaxlabs/synnax  (last 30 days, 93 runs, 75 billable min)
+actionwaste: synnaxlabs/synnax  (last 30 days, 100 runs, 81 billable min)
 
-Observed waste :        0 min  ~$0.00 (estimate)
-Est. potential :     74.0 min  ~$0.44 (estimate, assumption-based)
+Observed waste :        1 min  ~$0.00 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
-1. Cache 'buildkit-blob-1-sha256:' is written but almost never reused  [estimated, confidence low]
-   saves ~74.0 min (~$0.44 est.)  in (cache key: buildkit-blob-1-sha256:)
-   74 of 74 caches with this key prefix were never read after being saved
+1. Flaky job 'Label'  [observed]
+   saves ~1 min (~$0.00 est.)  in .github/workflows/label.classify.yaml
+   1 commit(s) where 'Label' failed and then passed without code changes; usually failing in step 'Classify'
    fix:
-     - uses: actions/cache@v4
+     # in .github/workflows/label.classify.yaml, job 'Label': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Classify
+       uses: nick-fields/retry@v3
        with:
-         path: <same path as today>
-         key: ${{ runner.os }}-buildkit-blob-1-sha256:-${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-buildkit-blob-1-sha256:-
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

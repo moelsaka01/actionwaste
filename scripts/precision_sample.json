@@ -1,0 +1,341 @@
+[
+ {
+  "repo": "Parcha-ai/agentrun",
+  "index": 2,
+  "kind": "slow-step",
+  "title": "Slow step 'Run pnpm --filter @parcha/agentrun-computer run test:docker' in job 'computer-docker'",
+  "workflow": ".github/workflows/ci.yml",
+  "minutes": 47.0,
+  "confidence": "low",
+  "evidence": [
+   "median 3.2 min, 94 min total over 28 runs"
+  ],
+  "occurrences": 28
+ },
+ {
+  "repo": "SpeciesFileGroup/taxonworks",
+  "index": 3,
+  "kind": "slow-step",
+  "title": "Slow step 'Build the Docker image' in job 'deliver'",
+  "workflow": ".github/workflows/deliver.yml",
+  "minutes": 39.2,
+  "confidence": "low",
+  "evidence": [
+   "median 2.1 min, 78 min total over 34 runs"
+  ],
+  "occurrences": 34
+ },
+ {
+  "repo": "haileyok/cocoon",
+  "index": 0,
+  "kind": "slow-step",
+  "title": "Slow step 'Build and push Docker image' in job 'build-and-push-image'",
+  "workflow": ".github/workflows/docker-image.yml",
+  "minutes": 56.6,
+  "confidence": "low",
+  "evidence": [
+   "median 1.7 min, 113 min total over 68 runs"
+  ],
+  "occurrences": 68
+ },
+ {
+  "repo": "AixleHQ/flow",
+  "index": 2,
+  "kind": "cache-miss",
+  "title": "Cache 'buildkit-blob-1-sha256:' is written but almost never reused",
+  "workflow": "(cache key: buildkit-blob-1-sha256:)",
+  "minutes": 334.0,
+  "confidence": "low",
+  "evidence": [
+   "334 of 466 caches with this key prefix were never read after being saved"
+  ],
+  "occurrences": 334
+ },
+ {
+  "repo": "w0otdev/V-Notch",
+  "index": 4,
+  "kind": "cache-miss",
+  "title": "Cache 'ci-success-v1' is written but almost never reused",
+  "workflow": "(cache key: ci-success-v1)",
+  "minutes": 5.2,
+  "confidence": "low",
+  "evidence": [
+   "24 of 24 caches with this key prefix were never read after being saved"
+  ],
+  "occurrences": 24
+ },
+ {
+  "repo": "synnaxlabs/synnax",
+  "index": 0,
+  "kind": "cache-miss",
+  "title": "Cache 'buildkit-blob-1-sha256:' is written but almost never reused",
+  "workflow": "(cache key: buildkit-blob-1-sha256:)",
+  "minutes": 74.0,
+  "confidence": "low",
+  "evidence": [
+   "74 of 74 caches with this key prefix were never read after being saved"
+  ],
+  "occurrences": 74
+ },
+ {
+  "repo": "frostwire/frostwire",
+  "index": 0,
+  "kind": "superseded",
+  "title": "Superseded runs in 'desktop tests'",
+  "workflow": ".github/workflows/tests.yml",
+  "minutes": 66,
+  "confidence": "high",
+  "evidence": [
+   "run #49156547772 (push on 78) was still running when a newer push started run #49156590995",
+   "run #49156590995 (push on 78) was still running when a newer push started run #49156872749",
+   "run #49156872749 (push on 78) was still running when a newer push started run #49157700486",
+   "run #49157700486 (push on 78) was still running when a newer push started run #49159199934"
+  ],
+  "occurrences": 5
+ },
+ {
+  "repo": "errhythm/ccswap",
+  "index": 0,
+  "kind": "superseded",
+  "title": "Superseded runs in 'CI'",
+  "workflow": ".github/workflows/ci.yml",
+  "minutes": 30,
+  "confidence": "high",
+  "evidence": [
+   "run #48944014904 (pull_request on feature/codex-workload-models) was still running when a newer push started run #48944362878",
+   "run #48943368093 (pull_request on feature/codex-launch-benchmark) was still running when a newer push started run #48943824256",
+   "run #47661865834 (pull_request on feat/agy-run-and-refresh-merge) was still running when a newer push started run #47661919409",
+   "run #47879085128 (pull_request on feat/agy-run-and-refresh-merge) was still running when a newer push started run #47880196255"
+  ],
+  "occurrences": 7
+ },
+ {
+  "repo": "lalalune/hyperliquid-source",
+  "index": 1,
+  "kind": "superseded",
+  "title": "Superseded runs in 'Verify research inputs'",
+  "workflow": ".github/workflows/verify.yml",
+  "minutes": 2716,
+  "confidence": "high",
+  "evidence": [
+   "run #49058195182 (pull_request on fix/node-list-teardown-native-width-0900) was still running when a newer push started run #49065043802",
+   "run #49048731398 (push on codex/node115-action-wire) was still running when a newer push started run #49050394066",
+   "run #49050394066 (push on codex/node115-action-wire) was still running when a newer push started run #49051244832",
+   "run #49049375372 (pull_request on codex/3906-snapshot-selection) was still running when a newer push started run #49049814891"
+  ],
+  "occurrences": 6
+ },
+ {
+  "repo": "frostwire/frostwire",
+  "index": 3,
+  "kind": "superseded",
+  "title": "Superseded runs in 'Build'",
+  "workflow": ".github/workflows/desktop-build.yml",
+  "minutes": 14,
+  "confidence": "high",
+  "evidence": [
+   "run #49156547851 (push on 78) was still running when a newer push started run #49156591062",
+   "run #49156591062 (push on 78) was still running when a newer push started run #49156872719",
+   "run #49159200049 (push on 78) was still running when a newer push started run #49159428112"
+  ],
+  "occurrences": 3
+ },
+ {
+  "repo": "Particular/docs.particular.net",
+  "index": 0,
+  "kind": "duplicate",
+  "title": "Duplicate push + pull_request runs in 'Copilot Setup Steps'",
+  "workflow": ".github/workflows/copilot-setup-steps.yml",
+  "minutes": 1,
+  "confidence": "high",
+  "evidence": [
+   "commit 210382d on 'renovate/particular.docstool-7.x': Copilot setup ran in push run #49217032254 and again in pull_request run #49217043569"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "zakura-core/zakura",
+  "index": 2,
+  "kind": "duplicate",
+  "title": "Duplicate push + pull_request runs in 'Test Docker Config'",
+  "workflow": ".github/workflows/test-docker.yml",
+  "minutes": 8,
+  "confidence": "high",
+  "evidence": [
+   "commit 014f909 on 'release/v1.10.0': Test Docker Config Success, Test Runtime Docker Image ran in push run #49218541652 and again in pull_request run #49218565870"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "zakura-core/zakura",
+  "index": 4,
+  "kind": "duplicate",
+  "title": "Duplicate push + pull_request runs in 'Changelog fragments'",
+  "workflow": ".github/workflows/changelog.yml",
+  "minutes": 2,
+  "confidence": "high",
+  "evidence": [
+   "commit da225f9 on 'release/testnet-checkpoint-update': changelog fragment ran in push run #49218607790 and again in pull_request run #49218613166",
+   "commit 014f909 on 'release/v1.10.0': changelog fragment ran in push run #49218541541 and again in pull_request run #49218544489"
+  ],
+  "occurrences": 2
+ },
+ {
+  "repo": "drevops/vortex",
+  "index": 0,
+  "kind": "duplicate",
+  "title": "Duplicate push + pull_request runs in 'Label merge conflicts'",
+  "workflow": ".github/workflows/label-merge-conflict.yml",
+  "minutes": 3,
+  "confidence": "high",
+  "evidence": [
+   "commit 805d833 on 'feature/3391-deploy-on-label': Label merge conflicts ran in push run #49224300341 and again in pull_request run #49224307116",
+   "commit 4ea8591 on 'feature/3455-pin-binary-checksums': Label merge conflicts ran in push run #49216551358 and again in pull_request run #49216559800",
+   "commit 621fba4 on 'feature/3457-lagoon-trusted-hosts': Label merge conflicts ran in push run #49215322648 and again in pull_request run #49215330159"
+  ],
+  "occurrences": 3
+ },
+ {
+  "repo": "Parcha-ai/agentrun",
+  "index": 3,
+  "kind": "paths",
+  "title": "Runs on changes that can't affect 'Main check'",
+  "workflow": ".github/workflows/main-check.yml",
+  "minutes": 9,
+  "confidence": "low",
+  "evidence": [
+   "1 of 12 runs with known changed files touched only docs/media files, e.g. changes/cloud-mcp-connections.md, docs/cloud.md, packages/agentrun/skills/agentrun-cli/references/scheduled-report.md"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "zakura-core/zakura",
+  "index": 7,
+  "kind": "paths",
+  "title": "Runs on changes that can't affect 'Changelog fragments'",
+  "workflow": ".github/workflows/changelog.yml",
+  "minutes": 2,
+  "confidence": "medium",
+  "evidence": [
+   "2 of 5 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt"
+  ],
+  "occurrences": 2
+ },
+ {
+  "repo": "zakura-core/zakura",
+  "index": 5,
+  "kind": "paths",
+  "title": "Runs on changes that can't affect 'Zakura E2E'",
+  "workflow": ".github/workflows/zakura-e2e.yml",
+  "minutes": 12,
+  "confidence": "low",
+  "evidence": [
+   "2 of 4 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt"
+  ],
+  "occurrences": 2
+ },
+ {
+  "repo": "EssentialsX/Essentials",
+  "index": 1,
+  "kind": "paths",
+  "title": "Runs on changes that can't affect 'Build EssentialsX'",
+  "workflow": ".github/workflows/build-master.yml",
+  "minutes": 5,
+  "confidence": "low",
+  "evidence": [
+   "1 of 10 runs with known changed files touched only docs/media files, e.g. README.md"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "otwcode/otwarchive",
+  "index": 2,
+  "kind": "flaky",
+  "title": "Flaky job 'cucumber features/other_b'",
+  "workflow": ".github/workflows/automated-tests.yml",
+  "minutes": 1,
+  "confidence": "high",
+  "evidence": [
+   "1 commit(s) where 'cucumber features/other_b' failed and then passed without code changes; usually failing in step 'Run apt-get update'"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "hpoenixf/open-etf-agent",
+  "index": 3,
+  "kind": "flaky",
+  "title": "Flaky job 'publish'",
+  "workflow": ".github/workflows/release.yml",
+  "minutes": 1,
+  "confidence": "high",
+  "evidence": [
+   "1 commit(s) where 'publish' failed and then passed without code changes; usually failing in step 'Verify owner merge and publish once'"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "VoX/lod-server-support",
+  "index": 0,
+  "kind": "flaky",
+  "title": "Flaky job 'Client GameTests'",
+  "workflow": ".github/workflows/build.yml",
+  "minutes": 1,
+  "confidence": "high",
+  "evidence": [
+   "1 commit(s) where 'Client GameTests' failed and then passed without code changes; usually failing in step 'Tier 3 client gametests'"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "Dicklesworthstone/frankenlibc",
+  "index": 1,
+  "kind": "flaky",
+  "title": "Flaky job 'execute'",
+  "workflow": ".github/workflows/native-size-relocations.yml",
+  "minutes": 4,
+  "confidence": "high",
+  "evidence": [
+   "1 commit(s) where 'execute' failed and then passed without code changes; usually failing in step 'Compile the native loader contract'"
+  ],
+  "occurrences": 1
+ },
+ {
+  "repo": "avivsinai/agent-message-queue",
+  "index": 1,
+  "kind": "no-cache",
+  "title": "Dependency setup without a cache in '.github/workflows/board-plugin.yml'",
+  "workflow": ".github/workflows/board-plugin.yml",
+  "minutes": 0.6,
+  "confidence": "medium",
+  "evidence": [
+   "25 executions of 2 setup/install step(s) took 1 min in total: actions/setup-node without `cache`; `npm install --global --no-fund --no-audi` with no dependency cache"
+  ],
+  "occurrences": 25
+ },
+ {
+  "repo": "Parcha-ai/agentrun",
+  "index": 6,
+  "kind": "no-cache",
+  "title": "Dependency setup without a cache in '.github/workflows/release-cut.yml'",
+  "workflow": ".github/workflows/release-cut.yml",
+  "minutes": 1.0,
+  "confidence": "medium",
+  "evidence": [
+   "42 executions of 1 setup/install step(s) took 1 min in total: actions/setup-node without `cache`"
+  ],
+  "occurrences": 42
+ },
+ {
+  "repo": "avivsinai/agent-message-queue",
+  "index": 2,
+  "kind": "no-cache",
+  "title": "Dependency setup without a cache in '.github/workflows/release.yml'",
+  "workflow": ".github/workflows/release.yml",
+  "minutes": 0.3,
+  "confidence": "medium",
+  "evidence": [
+   "7 executions of 2 setup/install step(s) took 0 min in total: actions/setup-node without `cache`; `npm install -g skild@0.13.1` with no dependency cache"
+  ],
+  "occurrences": 7
+ }
+]

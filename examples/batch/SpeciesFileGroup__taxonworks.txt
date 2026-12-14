@@ -5,23 +5,14 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\SpeciesFileGroup__taxonworks\report.md and examples\batch\SpeciesFileGroup__taxonworks\report.json
-actionwaste: SpeciesFileGroup/taxonworks  (last 30 days, 92 runs, 2,908 billable min)
+actionwaste: SpeciesFileGroup/taxonworks  (last 30 days, 100 runs, 3,243 billable min)
 
-warning: Skipped run 47608737439: jobs unavailable (None).
-warning: Skipped run 47600232692: jobs unavailable (None).
-warning: Skipped run 47493598868: jobs unavailable (None).
-warning: Skipped run 47481090407: jobs unavailable (None).
-warning: Skipped run 47446325327: jobs unavailable (None).
-warning: Skipped run 47446325210: jobs unavailable (None).
-warning: Skipped run 47446229278: jobs unavailable (None).
-warning: Skipped run 47446208948: jobs unavailable (None).
-warning: Cache list unavailable (None); cache-churn check skipped.
-Observed waste :       45 min  ~$0.27 (estimate)
-Est. potential :    257.2 min  ~$1.54 (estimate, assumption-based)
+Observed waste :       31 min  ~$0.19 (estimate)
+Est. potential :    294.7 min  ~$1.77 (estimate, assumption-based)
 
 1. Flaky job 'deliver'  [observed]
-   saves ~26 min (~$0.16 est.)  in .github/workflows/deliver.yml
-   1 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'
+   saves ~31 min (~$0.19 est.)  in .github/workflows/deliver.yml
+   2 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'
    fix:
      # in .github/workflows/deliver.yml, job 'deliver': wrap the unstable step (stop-gap, then fix the root cause)
      - name: Login to DockerHub
@@ -31,21 +22,9 @@ Est. potential :    257.2 min  ~$1.54 (estimate, assumption-based)
          max_attempts: 2
          command: <the command from the original step>
 
-2. Flaky job 'build'  [observed]
-   saves ~19 min (~$0.11 est.)  in .github/workflows/build.yml
-   1 commit(s) where 'build' failed and then passed without code changes; usually failing in step 'Run tests'
-   fix:
-     # in .github/workflows/build.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Run tests
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
-
-3. Runs on changes that can't affect 'build'  [estimated, HEURISTIC, confidence medium]
+2. Runs on changes that can't affect 'build'  [estimated, HEURISTIC, confidence medium]
    saves ~218 min (~$1.31 est.)  in .github/workflows/build.yml
-   3 of 23 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
+   3 of 25 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
    fix:
      # add under the push / pull_request triggers in .github/workflows/build.yml
      on:
@@ -56,14 +35,28 @@ Est. potential :    257.2 min  ~$1.54 (estimate, assumption-based)
          paths-ignore:
            - '**.md'
 
-4. Slow step 'Build the Docker image' in job 'deliver'  [estimated, confidence low]
-   saves ~39.2 min (~$0.24 est.)  in .github/workflows/deliver.yml
-   median 2.1 min, 78 min total over 34 runs
+3. Runs on changes that can't affect 'deliver'  [estimated, HEURISTIC, confidence medium]
+   saves ~66 min (~$0.40 est.)  in .github/workflows/deliver.yml
+   3 of 24 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
    fix:
-     # .github/workflows/deliver.yml, job 'deliver'
-     # in the docker/build-push-action step
+     # add under the push / pull_request triggers in .github/workflows/deliver.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+4. Cache 'codeql-trap-1-2.27.6-javascript' is written but almost never reused  [estimated, confidence low]
+   saves ~10.7 min (~$0.06 est.)  in (cache key: codeql-trap-1-2.27.6-javascript)
+   32 of 42 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
        with:
-         cache-from: type=gha
-         cache-to: type=gha,mode=max
+         path: <same path as today>
+         key: ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

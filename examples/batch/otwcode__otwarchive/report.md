@@ -1,6 +1,6 @@
 # actionwaste report: otwcode/otwarchive
 
-Last 30 days, 99 completed runs analysed (3,051 billable minutes). Generated 2026-12-14.
+Last 30 days, 99 completed runs analysed (3,039 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 

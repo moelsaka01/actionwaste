@@ -1,7 +1,7 @@
 {
   "repo": "AdguardTeam/HostlistsRegistry",
   "days": 30,
-  "generated": "2026-12-14T05:25:20+00:00",
+  "generated": "2026-12-14T06:49:46+00:00",
   "private_repo": false,
   "runs_analysed": 100,
   "total_billable_minutes": 267,
@@ -14,7 +14,7 @@
       "cost_usd_estimate": 0.01
     },
     "estimated": {
-      "minutes": 37.6,
+      "minutes": 37.8,
       "cost_usd_estimate": 0.23
     }
   },
@@ -42,11 +42,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 37.6,
+      "minutes_saved": 37.8,
       "cost_usd_estimate": 0.23,
-      "occurrences": 175,
+      "occurrences": 176,
       "evidence": [
-        "175 executions of 4 setup/install step(s) took 54 min in total: actions/setup-node without `cache`; `yarn install` with no dependency cache; `yarn lint` with no dependency cache; `yarn compose` with no dependency cache"
+        "176 executions of 4 setup/install step(s) took 54 min in total: actions/setup-node without `cache`; `yarn install` with no dependency cache; `yarn lint` with no dependency cache; `yarn compose` with no dependency cache"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/workflow.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"

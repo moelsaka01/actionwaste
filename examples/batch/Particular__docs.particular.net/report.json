@@ -1,7 +1,7 @@
 {
   "repo": "Particular/docs.particular.net",
   "days": 30,
-  "generated": "2026-12-14T06:14:56+00:00",
+  "generated": "2026-12-14T06:52:44+00:00",
   "private_repo": false,
   "runs_analysed": 100,
   "total_billable_minutes": 271,
@@ -14,8 +14,8 @@
       "cost_usd_estimate": 0.01
     },
     "estimated": {
-      "minutes": 83.1,
-      "cost_usd_estimate": 0.59
+      "minutes": 67,
+      "cost_usd_estimate": 0.46
     }
   },
   "findings": [
@@ -42,14 +42,14 @@
       "category": "estimated",
       "heuristic": true,
       "confidence": "high",
-      "minutes_saved": 53,
-      "cost_usd_estimate": 0.41,
-      "occurrences": 15,
+      "minutes_saved": 37,
+      "cost_usd_estimate": 0.28,
+      "occurrences": 11,
       "evidence": [
-        "15 of 20 runs with known changed files touched only docs/media files, e.g. Snippets/Templates/Templates_6/usage.txt, Snippets/Templates/Templates_7/usage.txt, monitoring/metrics/definitions.md, monitoring/metrics/queue-length-troubleshooting.md"
+        "11 of 20 runs with known changed files touched only docs/media files, e.g. monitoring/metrics/definitions.md, monitoring/metrics/queue-length-troubleshooting.md, nservicebus/cloudevents.md, platform/aspire/index.md"
       ],
       "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
-      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/validate-pull-requests.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n      - '**.png'\n      - '**.txt'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n      - '**.png'\n      - '**.txt'\n"
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/validate-pull-requests.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
     },
     {
       "kind": "paths",
@@ -82,22 +82,6 @@
       ],
       "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
       "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/publish-samples.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/run-scripts.yml'",
-      "workflow": ".github/workflows/run-scripts.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 0.1,
-      "cost_usd_estimate": 0.0,
-      "occurrences": 1,
-      "evidence": [
-        "1 executions of 2 setup/install step(s) took 0 min in total: actions/setup-dotnet without `cache`; actions/setup-node without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/run-scripts.yml\n- uses: actions/setup-dotnet@<keep>\n  with:\n    cache: true   # dotnet\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
     }
   ]
 }

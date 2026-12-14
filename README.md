@@ -8,6 +8,21 @@ actionwaste owner/repo --days 30
 
 It is free, runs locally, and has no dependencies beyond Python 3.11+ and the [GitHub CLI](https://cli.github.com/) (`gh`). All GitHub access goes through `gh api`, so it uses your existing `gh auth login`. actionwaste never reads, prints, or stores your token.
 
+## Where this helps
+
+actionwaste pays off on **private repositories with billed minutes**. Public repositories run free on standard hosted runners, so for them
+the dollar figures are only "what this would cost privately". Where billing is real, the places to run it are:
+
+- private repos on a paid plan that exhaust their included minutes, or any repo using larger runners (billed even when public), macOS or Windows runners
+- teams with many branches and PRs (superseded and duplicate runs scale with push frequency)
+- long-running jobs, where one forgotten `concurrency` block can cancel hours of duplicated work
+
+Self-hosted runner minutes are not billed by GitHub, but the same waste still costs you machine time and queueing.
+
+On 40 public repos we found waste in 25, but a median of only 0.19% of minutes: most pipelines are not wasteful, and the value is in the few that are
+(see `examples/README.md`). Treat every finding as a lead to check, not a verdict: in a hand-checked sample 40% of the original findings were real, which
+led to seven detector fixes (`examples/PRECISION.md`).
+
 ## What it finds
 
 Every finding states the minutes it would have saved and gives YAML you can paste.
@@ -16,7 +31,7 @@ Every finding states the minutes it would have saved and gives YAML you can past
 |---|---|---|
 | **Superseded runs**: a run kept going after a newer push to the same branch/PR started the same workflow | observed | `concurrency` group with `cancel-in-progress` (default-branch pushes are excluded from the savings) |
 | **Flaky jobs**: failed, then passed for the same commit (rerun or re-triggered) | observed | retry wrapper on the failing step, as a stop-gap |
-| **Duplicate runs**: the same commit ran for both `push` and `pull_request` | observed | limit `push` to the default branch |
+| **Duplicate runs**: the same jobs really ran for the same commit under both `push` and `pull_request` (skipped jobs don't count) | observed | limit `push` to the default branch, or an `if:` on just the duplicated jobs; the report says when it may be deliberate |
 | **Runs on changes that can't affect them** | **heuristic**, with a confidence level | `paths-ignore` filters |
 | **Setup steps with no cache** | estimated | `cache:` option / `actions/cache` snippet |
 | **Caches that keep missing** (written, never read back) | estimated, low confidence | key from the lockfile + `restore-keys` |
@@ -74,8 +89,8 @@ and **public repositories run free on standard runners**, so for them the cost i
 
 ## Examples
 
-`examples/` holds reports generated from public repos (30-day window, up to 250 runs each). They are snapshots and
-are not endorsements or criticism of those projects; see each report for the details.
+`examples/` holds reports from 48 public repos, plus `examples/README.md` with aggregate results and `examples/PRECISION.md` with the hand-checked precision sample. They are snapshots, not rankings,
+and not endorsements or criticism of those projects.
 
 ## Tests
 

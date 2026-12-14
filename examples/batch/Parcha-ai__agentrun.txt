@@ -5,49 +5,26 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\Parcha-ai__agentrun\report.md and examples\batch\Parcha-ai__agentrun\report.json
-actionwaste: Parcha-ai/agentrun  (last 30 days, 99 runs, 7,233 billable min)
+actionwaste: Parcha-ai/agentrun  (last 30 days, 100 runs, 7,233 billable min)
 
-warning: Skipped run 49193269143: jobs unavailable (502).
-Observed waste :       14 min  ~$0.08 (estimate)
-Est. potential :     63.1 min  ~$0.36 (estimate, assumption-based)
+Observed waste :        5 min  ~$0.03 (estimate)
+Est. potential :     14.3 min  ~$0.09 (estimate, assumption-based)
 
-1. Flaky job 'test'  [observed]
-   saves ~8 min (~$0.05 est.)  in .github/workflows/ci.yml
-   2 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Run pnpm run export:source'
+1. Flaky job 'console-e2e'  [observed]
+   saves ~5 min (~$0.03 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'console-e2e' failed and then passed without code changes; usually failing in step 'Run pnpm run test:e2e'
    fix:
-     # in .github/workflows/ci.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Run pnpm run export:source
+     # in .github/workflows/ci.yml, job 'console-e2e': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run pnpm run test:e2e
        uses: nick-fields/retry@v3
        with:
          timeout_minutes: 10
          max_attempts: 2
          command: <the command from the original step>
 
-2. Flaky job 'serve store on Postgres'  [observed]
-   saves ~6 min (~$0.04 est.)  in .github/workflows/ci.yml
-   1 commit(s) where 'serve store on Postgres' failed and then passed without code changes; usually failing in step 'The store's suite on Postgres'
-   fix:
-     # in .github/workflows/ci.yml, job 'serve store on Postgres': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: The store's suite on Postgres
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
-
-3. Slow step 'Run pnpm --filter @parcha/agentrun-computer run test:docker' in job 'computer-docker'  [estimated, confidence low]
-   saves ~47.0 min (~$0.26 est.)  in .github/workflows/ci.yml
-   median 3.2 min, 94 min total over 28 runs
-   fix:
-     # .github/workflows/ci.yml, job 'computer-docker'
-     # in the docker/build-push-action step
-       with:
-         cache-from: type=gha
-         cache-to: type=gha,mode=max
-
-4. Runs on changes that can't affect 'Main check'  [estimated, HEURISTIC, confidence low]
+2. Runs on changes that can't affect 'Main check'  [estimated, HEURISTIC, confidence low]
    saves ~9 min (~$0.05 est.)  in .github/workflows/main-check.yml
-   1 of 12 runs with known changed files touched only docs/media files, e.g. changes/cloud-mcp-connections.md, docs/cloud.md, packages/agentrun/skills/agentrun-cli/references/scheduled-report.md
+   1 of 11 runs with known changed files touched only docs/media files, e.g. changes/cloud-mcp-connections.md, docs/cloud.md, packages/agentrun/skills/agentrun-cli/references/scheduled-report.md
    fix:
      # add under the push / pull_request triggers in .github/workflows/main-check.yml
      on:
@@ -60,25 +37,9 @@ Est. potential :     63.1 min  ~$0.36 (estimate, assumption-based)
            - '**.md'
            - 'docs/**'
 
-5. Dependency setup without a cache in '.github/workflows/release-archives.yml'  [estimated, confidence medium]
-   saves ~3.1 min (~$0.02 est.)  in .github/workflows/release-archives.yml
-   90 executions of 2 setup/install step(s) took 4 min in total: actions/setup-node without `cache`; `npm install --global npm@11.21.0 "pnpm@$` with no dependency cache
-   fix:
-     # in .github/workflows/release-archives.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
-     - uses: actions/cache@v4
-       with:
-         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
-         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-deps-
-
-6. Runs on changes that can't affect 'Cut a release'  [estimated, HEURISTIC, confidence low]
+3. Runs on changes that can't affect 'Cut a release'  [estimated, HEURISTIC, confidence low]
    saves ~2 min (~$0.01 est.)  in .github/workflows/release-cut.yml
-   1 of 12 runs with known changed files touched only docs/media files, e.g. changes/cloud-mcp-connections.md, docs/cloud.md, packages/agentrun/skills/agentrun-cli/references/scheduled-report.md
+   1 of 11 runs with known changed files touched only docs/media files, e.g. changes/cloud-mcp-connections.md, docs/cloud.md, packages/agentrun/skills/agentrun-cli/references/scheduled-report.md
    fix:
      # add under the push / pull_request triggers in .github/workflows/release-cut.yml
      on:
@@ -91,24 +52,26 @@ Est. potential :     63.1 min  ~$0.36 (estimate, assumption-based)
            - '**.md'
            - 'docs/**'
 
-7. Dependency setup without a cache in '.github/workflows/release-cut.yml'  [estimated, confidence medium]
-   saves ~1.0 min (~$0.01 est.)  in .github/workflows/release-cut.yml
-   42 executions of 1 setup/install step(s) took 1 min in total: actions/setup-node without `cache`
+4. Cache 'node-cache-macOS-arm64-pnpm' is written but almost never reused  [estimated, confidence low]
+   saves ~1.8 min (~$0.01 est.)  in (cache key: node-cache-macOS-arm64-pnpm)
+   6 of 7 caches with this key prefix were never read after being saved
    fix:
-     # in .github/workflows/release-cut.yml
-     - uses: actions/setup-node@v4
+     - uses: actions/cache@v4
        with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
+         path: <same path as today>
+         key: ${{ runner.os }}-node-cache-macOS-arm64-pnpm-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-node-cache-macOS-arm64-pnpm-
 
-8. Dependency setup without a cache in '.github/workflows/stars-to-slack.yml'  [estimated, confidence medium]
-   saves ~1.0 min (~$0.01 est.)  in .github/workflows/stars-to-slack.yml
-   42 executions of 1 setup/install step(s) took 1 min in total: actions/setup-node without `cache`
+5. Cache 'node-cache-Linux-arm64-pnpm' is written but almost never reused  [estimated, confidence low]
+   saves ~1.5 min (~$0.01 est.)  in (cache key: node-cache-Linux-arm64-pnpm)
+   5 of 6 caches with this key prefix were never read after being saved
    fix:
-     # in .github/workflows/stars-to-slack.yml
-     - uses: actions/setup-node@v4
+     - uses: actions/cache@v4
        with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
+         path: <same path as today>
+         key: ${{ runner.os }}-node-cache-Linux-arm64-pnpm-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-node-cache-Linux-arm64-pnpm-
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

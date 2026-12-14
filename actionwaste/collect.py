@@ -46,6 +46,7 @@ class Job:
     completed: datetime | None
     labels: list
     steps: list = field(default_factory=list)
+    ran: bool = True   # False when no runner was ever assigned (queued, then cancelled): GitHub does not bill that
 
     @property
     def seconds(self) -> float:
@@ -55,7 +56,7 @@ class Job:
 
     @property
     def minutes(self) -> int:
-        return 0 if self.conclusion == "skipped" else billed_minutes(self.seconds)
+        return 0 if (self.conclusion == "skipped" or not self.ran) else billed_minutes(self.seconds)
 
     @property
     def sku(self) -> str:
@@ -116,7 +117,8 @@ def parse_job(j: dict, run_id: int) -> Job:
              for s in j.get("steps") or []]
     return Job(id=j["id"], run_id=run_id, attempt=j.get("run_attempt") or 1, name=j["name"],
                conclusion=j.get("conclusion"), started=ts(j.get("started_at")),
-               completed=ts(j.get("completed_at")), labels=j.get("labels") or [], steps=steps)
+               completed=ts(j.get("completed_at")), labels=j.get("labels") or [], steps=steps,
+               ran=bool(j.get("runner_name")) or bool(steps))
 
 
 def collect(api: GhApi, repo: str, days: int = 30, max_runs: int = 300, progress=None,

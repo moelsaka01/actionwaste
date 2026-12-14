@@ -1,20 +1,20 @@
 {
   "repo": "vuejs/core",
   "days": 30,
-  "generated": "2026-12-14T05:23:12+00:00",
+  "generated": "2026-12-14T06:55:52+00:00",
   "private_repo": false,
   "runs_analysed": 202,
-  "total_billable_minutes": 418,
+  "total_billable_minutes": 424,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 27,
+      "minutes": 26,
       "cost_usd_estimate": 0.16
     },
     "estimated": {
-      "minutes": 11.7,
+      "minutes": 11.2,
       "cost_usd_estimate": 0.07
     }
   },
@@ -26,16 +26,16 @@
       "category": "observed",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 24,
-      "cost_usd_estimate": 0.14,
-      "occurrences": 24,
+      "minutes_saved": 22,
+      "cost_usd_estimate": 0.13,
+      "occurrences": 22,
       "evidence": [
-        "commit fd1eab1 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49206334054 and again in pull_request run #49206438487",
-        "commit e424790 on 'edison1105/vapor-slot-props': continuous-release ran in push run #49205344466 and again in pull_request run #49206158799",
-        "commit fa03713 on 'edison1105/refactor-vapor-slot': continuous-release ran in push run #49189494717 and again in pull_request run #49189519255",
-        "commit 3d82b66 on 'edison1105/refactor-vapor-hydration': continuous-release ran in push run #49184201040 and again in pull_request run #49184302737"
+        "commit 5a29771 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49225943257 and again in pull_request run #49225951356",
+        "commit 6e1d158 on 'edison1105/vapor-slot-props': continuous-release ran in push run #49225943042 and again in pull_request run #49225949084",
+        "commit 751a048 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49224577164 and again in pull_request run #49224582872",
+        "commit fd1eab1 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49206334054 and again in pull_request run #49206438487"
       ],
-      "explanation": "24 commits ran these jobs under both triggers: continuous-release. Other jobs in this workflow run only once (the workflow already guards them with `github.event_name` conditions), so dropping the `push` trigger would be wrong here. Add a condition to just the duplicated job(s). This may be intentional (for example a job that publishes a PR preview), so check what it does before applying.",
+      "explanation": "22 commits ran these jobs under both triggers: continuous-release. Other jobs in this workflow run only once (the workflow already guards them with `github.event_name` conditions), so dropping the `push` trigger would be wrong here. Add a condition to just the duplicated job(s). This may be intentional (for example a job that publishes a PR preview), so check what it does before applying.",
       "fix_yaml": "# in .github/workflows/ci.yml, on each duplicated job (continuous-release):\njobs:\n  <job>:\n    # run on push for in-repo branches; on pull_request only for forks\n    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository\n"
     },
     {
@@ -55,17 +55,33 @@
       "fix_yaml": "# in .github/workflows/release.yml, job 'release': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Build and publish\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
+      "kind": "flaky",
+      "title": "Flaky job 'test / e2e-test'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'test / e2e-test' failed and then passed without code changes; usually failing in step 'Run e2e tests'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'test / e2e-test': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run e2e tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
       "kind": "no-cache",
       "title": "Dependency setup without a cache in '.github/workflows/ci.yml'",
       "workflow": ".github/workflows/ci.yml",
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 6.5,
+      "minutes_saved": 6.3,
       "cost_usd_estimate": 0.04,
-      "occurrences": 51,
+      "occurrences": 50,
       "evidence": [
-        "51 executions of 1 setup/install step(s) took 9 min in total: `vpx pkg-pr-new publish --compact --pnpm ` with no dependency cache"
+        "50 executions of 1 setup/install step(s) took 9 min in total: `vpx pkg-pr-new publish --compact --pnpm ` with no dependency cache"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/ci.yml\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
@@ -93,11 +109,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 1.5,
+      "minutes_saved": 1.2,
       "cost_usd_estimate": 0.01,
-      "occurrences": 10,
+      "occurrences": 8,
       "evidence": [
-        "10 of 12 caches with this key prefix were never read after being saved"
+        "8 of 11 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-chromium-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-chromium-\n"
@@ -113,7 +129,7 @@
       "cost_usd_estimate": 0.01,
       "occurrences": 6,
       "evidence": [
-        "6 of 7 caches with this key prefix were never read after being saved"
+        "6 of 6 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-node-cache-Windows-x64-pnpm-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-node-cache-Windows-x64-pnpm-\n"
@@ -129,7 +145,7 @@
       "cost_usd_estimate": 0.01,
       "occurrences": 6,
       "evidence": [
-        "6 of 7 caches with this key prefix were never read after being saved"
+        "6 of 6 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-playwright-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-playwright-\n"

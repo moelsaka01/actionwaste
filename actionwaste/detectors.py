@@ -45,7 +45,10 @@ def superseded_runs(data: Data, ctx: Context):
     """Runs still going when a newer push to the same branch/PR started the same workflow."""
     groups = defaultdict(list)
     for r in data.runs:
-        if r.event in ("push", "pull_request", "pull_request_target"):
+        if r.event == "push":
+            if r.branch != data.default_branch:   # pushes carry unrelated PR numbers, so group by branch only
+                groups[(r.path, r.event, r.branch)].append(r)
+        elif r.event in ("pull_request", "pull_request_target"):
             groups[(r.path, r.event, r.pr or r.branch)].append(r)
     per_wf = defaultdict(lambda: None)
     for (path, event, ref), runs in groups.items():
@@ -53,7 +56,7 @@ def superseded_runs(data: Data, ctx: Context):
             continue  # every default-branch commit usually deserves its own result
         runs.sort(key=lambda r: r.created)
         for i, r in enumerate(runs[:-1]):
-            newer = next((n for n in runs[i + 1:] if n.sha != r.sha and n.created < r.updated), None)
+            newer = next((n for n in runs[i + 1:] if n.sha != r.sha and n.created < r.updated and n.minutes > 0), None)  # the newer run must really have run
             if not newer:
                 continue
             f = per_wf[path]
@@ -94,14 +97,15 @@ def flaky_jobs(data: Data, ctx: Context):
     for r in data.runs:
         for j in r.jobs:
             if j.conclusion in ("failure", "success"):
-                by_key[(r.path, r.sha, j.base_name)].append((r.id, j.attempt, r, j))
+                by_key[(r.path, r.sha, j.name)].append((r.id, j.attempt, r, j))
     per = defaultdict(lambda: defaultdict(lambda: {"fails": [], "steps": defaultdict(int)}))
     for (path, sha, job), items in by_key.items():
         items.sort(key=lambda t: (t[0], t[1]))
-        last_ok = max((i for i, t in enumerate(items) if t[3].conclusion == "success"), default=None)
-        if last_ok is None:
+        ok_keys = [(t[0], t[1]) for t in items if t[3].conclusion == "success"]
+        if not ok_keys:
             continue
-        fails = [t for t in items[:last_ok] if t[3].conclusion == "failure"]
+        # a failure only counts when a *later* attempt/run passed; same-attempt matrix legs are not flaky
+        fails = [t for t in items if t[3].conclusion == "failure" and (t[0], t[1]) < max(ok_keys)]
         if not fails:
             continue
         slot = per[path][job]
@@ -214,7 +218,7 @@ def duplicate_triggers(data: Data, ctx: Context):
 
 
 # ------------------------------------------------------------ paths (heuristic)
-NON_CODE = re.compile(r"(\.(md|mdx|rst|txt|png|jpg|jpeg|gif|svg|ico)$)|^docs?/|^LICENSE|^CODEOWNERS$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE|FUNDING)", re.I)
+NON_CODE = re.compile(r"(\.(md|mdx|rst|png|jpg|jpeg|gif|svg|ico)$)|^docs?/|^LICENSE|^CODEOWNERS$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE|FUNDING)", re.I)
 
 
 def paths_filters(data: Data, ctx: Context):
@@ -251,7 +255,7 @@ def paths_filters(data: Data, ctx: Context):
                 m = re.search(r"\.([A-Za-z0-9]+)$", fn)
                 if fn.lower().startswith(("docs/", "doc/")):
                     pats.add("docs/**")
-                elif m and m.group(1).lower() in ("md", "mdx", "rst", "txt"):
+                elif m and m.group(1).lower() in ("md", "mdx", "rst"):
                     exts.add(f"**.{m.group(1).lower()}")
                 elif m:
                     exts.add(f"**.{m.group(1).lower()}")
@@ -294,12 +298,16 @@ def missing_caches(data: Data, ctx: Context):
         if not text or y.uses_cache_anywhere(text):
             continue
         wanted, kinds, fixes = set(), [], []
-        for s in y.steps(text):
+        all_steps = y.steps(text)
+        has_install = any(y.is_dependency_install(s["run"]) for s in all_steps)
+        for s in all_steps:
             name = y.api_step_name(s)
             if not name:
                 continue
             base = (s["uses"] or "").split("@")[0]
             if base in y.SETUP_CACHE_KEYS:
+                if not has_install:
+                    continue  # setup-* alone installs nothing that a cache would speed up
                 wanted.add(name.lower())
                 lang = base.split("setup-")[-1]
                 kinds.append(f"{base} without `{y.SETUP_CACHE_KEYS[base]}`")
@@ -315,7 +323,7 @@ def missing_caches(data: Data, ctx: Context):
                     fixes.append("- uses: astral-sh/setup-uv@v5\n  with:\n    enable-cache: true")
                 else:
                     fixes.append(f"- uses: {base}@<keep>\n  with:\n    cache: true   # {lang}")
-            elif s["run"] and y.INSTALL_RE.search(s["run"]):
+            elif y.is_dependency_install(s["run"]):
                 wanted.add(name.lower())
                 kinds.append(f"`{s['run'][:40]}` with no dependency cache")
                 if re.search(r"cargo", s["run"]):
@@ -360,8 +368,8 @@ def cache_churn(data: Data, ctx: Context):
     typical = median(install_secs, 60.0)
     out = []
     for prefix, cs in groups.items():
-        if len(cs) < 5 or prefix.startswith("setup-"):
-            continue  # setup-* actions manage their own keys; nothing to paste there
+        if len(cs) < 5 or prefix.startswith(("setup-", "buildkit")):
+            continue  # setup-* actions and BuildKit's gha cache manage their own keys; nothing to paste there
         from .collect import ts
         unused = [c for c in cs if (ts(c["last_accessed_at"]) - ts(c["created_at"])).total_seconds() < 120]
         if len(unused) / len(cs) < 0.7:
@@ -392,6 +400,13 @@ SLOW_RULES = [
 ]
 
 
+def _uses_of(text: str, api_name: str) -> str:
+    for s in y.steps(text):
+        if y.api_step_name(s) == api_name:
+            return s["uses"] or ""
+    return ""
+
+
 def slow_steps(data: Data, ctx: Context):
     agg = defaultdict(lambda: {"secs": [], "sku": defaultdict(float), "wf": ""})
     for r in data.runs:
@@ -412,8 +427,8 @@ def slow_steps(data: Data, ctx: Context):
             if not rx.search(step):
                 continue
             text = ctx.workflow_text(path) or ""
-            if kind == "docker" and "cache-from" in text:
-                break
+            if kind == "docker" and ("cache-from" in text or not _uses_of(text, step).startswith("docker/build-push-action")):
+                break  # only build-push-action steps can take cache-from; `docker build` / compose / test scripts cannot
             if kind == "checkout" and "fetch-depth" in text:
                 break
             f = Finding(kind="slow-step", workflow=path, title=f"Slow step '{step}' in job '{job}'",

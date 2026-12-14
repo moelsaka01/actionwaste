@@ -16,11 +16,11 @@ actionwaste: grafana/grafana  (last 30 days, 187 runs, 2,706 billable min)
 Observed waste :       17 min  ~$0.10 (estimate)
 Est. potential :     19.2 min  ~$0.12 (estimate, assumption-based)
 
-1. Flaky job 'Compatibility'  [observed]
+1. Flaky job 'Compatibility (Enterprise) / Run'  [observed]
    saves ~17 min (~$0.10 est.)  in .github/workflows/pr-test-compat.yml
-   1 commit(s) where 'Compatibility' failed and then passed without code changes
+   1 commit(s) where 'Compatibility (Enterprise) / Run' failed and then passed without code changes
    fix:
-     # in .github/workflows/pr-test-compat.yml, job 'Compatibility': wrap the unstable step (stop-gap, then fix the root cause)
+     # in .github/workflows/pr-test-compat.yml, job 'Compatibility (Enterprise) / Run': wrap the unstable step (stop-gap, then fix the root cause)
      - name: <the failing step>
        uses: nick-fields/retry@v3
        with:

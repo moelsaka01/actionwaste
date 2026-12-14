@@ -1,6 +1,6 @@
 # actionwaste report: block/buzz-app
 
-Last 30 days, 93 completed runs analysed (27,357 billable minutes). Generated 2026-12-14.
+Last 30 days, 96 completed runs analysed (28,001 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -10,27 +10,27 @@ Last 30 days, 93 completed runs analysed (27,357 billable minutes). Generated 20
 > Warning: Skipped run 49210688502: jobs unavailable (502).
 > Warning: Skipped run 49208371204: jobs unavailable (502).
 > Warning: Skipped run 49207145082: jobs unavailable (502).
-> Warning: Skipped run 49201206494: jobs unavailable (502).
 
 ## What you can save
 
-- **Observed waste:** 524 min (~$3.14 est.), 1.9% of analysed minutes
+- **Observed waste:** 29 min (~$0.17 est.), 0.1% of analysed minutes
 - **Estimated further savings (assumption-based):** 0 min (~$0.00 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'Browser journeys' | 342 | ~$2.05 | observed |
-| 2 | Flaky job 'Flake check' | 118 | ~$0.71 | observed |
-| 3 | Flaky job 'JavaScript' | 64 | ~$0.38 | observed |
+| 1 | Flaky job 'Browser journeys (chromium, 7/11)' | 13 | ~$0.08 | observed |
+| 2 | Flaky job 'Browser journeys (webkit, 2/18)' | 6 | ~$0.04 | observed |
+| 3 | Flaky job 'Browser journeys (webkit, 9/18)' | 6 | ~$0.04 | observed |
+| 4 | Flaky job 'JavaScript (2/8)' | 4 | ~$0.02 | observed |
 
-## 1. Flaky job 'Browser journeys'
+## 1. Flaky job 'Browser journeys (chromium, 7/11)'
 
-**Saves about 342 min (~$2.05 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+**Saves about 13 min (~$0.08 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/ci.yml, job 'Browser journeys': wrap the unstable step (stop-gap, then fix the root cause)
+# in .github/workflows/ci.yml, job 'Browser journeys (chromium, 7/11)': wrap the unstable step (stop-gap, then fix the root cause)
 - name: Functional journeys
   uses: nick-fields/retry@v3
   with:
@@ -42,17 +42,17 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 27 commit(s) where 'Browser journeys' failed and then passed without code changes; usually failing in step 'Functional journeys'
+- 2 commit(s) where 'Browser journeys (chromium, 7/11)' failed and then passed without code changes; usually failing in step 'Functional journeys'
 
-## 2. Flaky job 'Flake check'
+## 2. Flaky job 'Browser journeys (webkit, 2/18)'
 
-**Saves about 118 min (~$0.71 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+**Saves about 6 min (~$0.04 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/ci.yml, job 'Flake check': wrap the unstable step (stop-gap, then fix the root cause)
-- name: Repeat changed Vitest tests
+# in .github/workflows/ci.yml, job 'Browser journeys (webkit, 2/18)': wrap the unstable step (stop-gap, then fix the root cause)
+- name: Functional journeys
   uses: nick-fields/retry@v3
   with:
     timeout_minutes: 10
@@ -63,16 +63,37 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 11 commit(s) where 'Flake check' failed and then passed without code changes; usually failing in step 'Repeat changed Vitest tests'
+- 1 commit(s) where 'Browser journeys (webkit, 2/18)' failed and then passed without code changes; usually failing in step 'Functional journeys'
 
-## 3. Flaky job 'JavaScript'
+## 3. Flaky job 'Browser journeys (webkit, 9/18)'
 
-**Saves about 64 min (~$0.38 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+**Saves about 6 min (~$0.04 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/ci.yml, job 'JavaScript': wrap the unstable step (stop-gap, then fix the root cause)
+# in .github/workflows/ci.yml, job 'Browser journeys (webkit, 9/18)': wrap the unstable step (stop-gap, then fix the root cause)
+- name: Functional journeys
+  uses: nick-fields/retry@v3
+  with:
+    timeout_minutes: 10
+    max_attempts: 2
+    command: <the command from the original step>
+```
+
+These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
+
+Evidence:
+- 1 commit(s) where 'Browser journeys (webkit, 9/18)' failed and then passed without code changes; usually failing in step 'Functional journeys'
+
+## 4. Flaky job 'JavaScript (2/8)'
+
+**Saves about 4 min (~$0.02 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+
+Paste this:
+
+```yaml
+# in .github/workflows/ci.yml, job 'JavaScript (2/8)': wrap the unstable step (stop-gap, then fix the root cause)
 - name: Vitest shard
   uses: nick-fields/retry@v3
   with:
@@ -84,7 +105,7 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 13 commit(s) where 'JavaScript' failed and then passed without code changes; usually failing in step 'Vitest shard'
+- 1 commit(s) where 'JavaScript (2/8)' failed and then passed without code changes; usually failing in step 'Vitest shard'
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

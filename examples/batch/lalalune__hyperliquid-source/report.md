@@ -1,6 +1,6 @@
 # actionwaste report: lalalune/hyperliquid-source
 
-Last 30 days, 96 completed runs analysed (81,368 billable minutes). Generated 2026-12-14.
+Last 30 days, 96 completed runs analysed (11,329 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -9,18 +9,36 @@ Last 30 days, 96 completed runs analysed (81,368 billable minutes). Generated 20
 
 ## What you can save
 
-- **Observed waste:** 5,932 min (~$35.59 est.), 7.3% of analysed minutes
+- **Observed waste:** 873 min (~$5.24 est.), 7.7% of analysed minutes
 - **Estimated further savings (assumption-based):** 0 min (~$0.00 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Duplicate push + pull_request runs in 'Verify research inputs' | 3,312 | ~$19.87 | observed |
-| 2 | Superseded runs in 'Verify research inputs' | 2,716 | ~$16.30 | observed |
-| 3 | Flaky job 'static-research' | 230 | ~$1.38 | observed |
+| 1 | Superseded runs in 'Verify research inputs' | 456 | ~$2.74 | observed |
+| 2 | Duplicate push + pull_request runs in 'Verify research inputs' | 417 | ~$2.50 | observed |
 
-## 1. Duplicate push + pull_request runs in 'Verify research inputs'
+## 1. Superseded runs in 'Verify research inputs'
 
-**Saves about 3,312 min (~$19.87 est.)** over this window. Type: observed. Workflow: `.github/workflows/verify.yml`
+**Saves about 456 min (~$2.74 est.)** over this window. Type: observed. Workflow: `.github/workflows/verify.yml`
+
+Paste this:
+
+```yaml
+# add at the top level of .github/workflows/verify.yml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+```
+
+2 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.
+
+Evidence:
+- run #49058224155 (pull_request on fix/three-buffer-teardown-native-width-0900) was still running when a newer push started run #49065063236
+- run #49050394066 (push on codex/node115-action-wire) was still running when a newer push started run #49051244832
+
+## 2. Duplicate push + pull_request runs in 'Verify research inputs'
+
+**Saves about 417 min (~$2.50 est.)** over this window. Type: observed. Workflow: `.github/workflows/verify.yml`
 
 Paste this:
 
@@ -32,55 +50,11 @@ on:
   pull_request:
 ```
 
-9 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
+2 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).
 
 Evidence:
-- commit 19fded7 on 'codex/node115-rocksdb-width-guards': static-research ran in push run #49051509505 and again in pull_request run #49051575819
 - commit 33a92a0 on 'codex/3906-callback-reads': static-research ran in push run #49051386020 and again in pull_request run #49051530507
 - commit 36e1c27 on 'codex/node115-decimal-and-tokio': static-research ran in push run #49051125954 and again in pull_request run #49051166885
-- commit d74edd7 on 'codex/3906-async-transition-unwind': static-research ran in push run #49050874085 and again in pull_request run #49050925540
-
-## 2. Superseded runs in 'Verify research inputs'
-
-**Saves about 2,716 min (~$16.30 est.)** over this window. Type: observed. Workflow: `.github/workflows/verify.yml`
-
-Paste this:
-
-```yaml
-# add at the top level of .github/workflows/verify.yml
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-```
-
-6 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.
-
-Evidence:
-- run #49058195182 (pull_request on fix/node-list-teardown-native-width-0900) was still running when a newer push started run #49065043802
-- run #49048731398 (push on codex/node115-action-wire) was still running when a newer push started run #49050394066
-- run #49050394066 (push on codex/node115-action-wire) was still running when a newer push started run #49051244832
-- run #49049375372 (pull_request on codex/3906-snapshot-selection) was still running when a newer push started run #49049814891
-
-## 3. Flaky job 'static-research'
-
-**Saves about 230 min (~$1.38 est.)** over this window. Type: observed. Workflow: `.github/workflows/verify.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/verify.yml, job 'static-research': wrap the unstable step (stop-gap, then fix the root cause)
-- name: Run make verify fde-index test catalogue-check index reproduce
-  uses: nick-fields/retry@v3
-  with:
-    timeout_minutes: 10
-    max_attempts: 2
-    command: <the command from the original step>
-```
-
-These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
-
-Evidence:
-- 1 commit(s) where 'static-research' failed and then passed without code changes; usually failing in step 'Run make verify fde-index test catalogue-check index reproduce'
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

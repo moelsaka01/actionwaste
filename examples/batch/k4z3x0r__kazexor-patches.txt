@@ -5,14 +5,14 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\k4z3x0r__kazexor-patches\report.md and examples\batch\k4z3x0r__kazexor-patches\report.json
-actionwaste: k4z3x0r/kazexor-patches  (last 30 days, 85 runs, 422 billable min)
+actionwaste: k4z3x0r/kazexor-patches  (last 30 days, 83 runs, 467 billable min)
 
-Observed waste :       63 min  ~$0.38 (estimate)
+Observed waste :       50 min  ~$0.30 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
 1. Duplicate push + pull_request runs in 'CodeQL'  [observed]
-   saves ~31 min (~$0.19 est.)  in .github/workflows/codeql.yml
-   commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693
+   saves ~25 min (~$0.15 est.)  in .github/workflows/codeql.yml
+   commit a17ace5 on 'dev': Analyze ran in push run #49223922700 and again in pull_request run #49223928734
    fix:
      # replace the `on:` block in .github/workflows/codeql.yml
      on:
@@ -21,8 +21,8 @@ Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
        pull_request:
 
 2. Duplicate push + pull_request runs in 'CI'  [observed]
-   saves ~27 min (~$0.16 est.)  in .github/workflows/ci.yml
-   commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623
+   saves ~20 min (~$0.12 est.)  in .github/workflows/ci.yml
+   commit a17ace5 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49223922725 and again in pull_request run #49223928657
    fix:
      # replace the `on:` block in .github/workflows/ci.yml
      on:

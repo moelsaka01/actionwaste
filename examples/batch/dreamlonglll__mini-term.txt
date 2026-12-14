@@ -5,24 +5,12 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\dreamlonglll__mini-term\report.md and examples\batch\dreamlonglll__mini-term\report.json
-actionwaste: dreamlonglll/mini-term  (last 30 days, 98 runs, 6,143 billable min)
+actionwaste: dreamlonglll/mini-term  (last 30 days, 98 runs, 6,104 billable min)
 
-Observed waste :       36 min  ~$1.76 (estimate)
+Observed waste :        9 min  ~$0.09 (estimate)
 Est. potential :        1 min  ~$0.01 (estimate, assumption-based)
 
-1. Flaky job 'Warm release'  [observed]
-   saves ~26 min (~$1.61 est.)  in .github/workflows/cache-warm.yml
-   1 commit(s) where 'Warm release' failed and then passed without code changes; usually failing in step 'Build GPUI app (+ syntax pack)'
-   fix:
-     # in .github/workflows/cache-warm.yml, job 'Warm release': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Build GPUI app (+ syntax pack)
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
-
-2. Flaky job 'Windows check'  [observed]
+1. Flaky job 'Windows check'  [observed]
    saves ~9 min (~$0.09 est.)  in .github/workflows/ci.yml
    1 commit(s) where 'Windows check' failed and then passed without code changes; usually failing in step 'Cargo test (crates without gpui)'
    fix:
@@ -34,19 +22,7 @@ Est. potential :        1 min  ~$0.01 (estimate, assumption-based)
          max_attempts: 2
          command: <the command from the original step>
 
-3. Flaky job 'package-release'  [observed]
-   saves ~1 min (~$0.06 est.)  in .github/workflows/release.yml
-   1 commit(s) where 'package-release' failed and then passed without code changes; usually failing in step 'Download desktop build artifact'
-   fix:
-     # in .github/workflows/release.yml, job 'package-release': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Download desktop build artifact
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
-
-4. Runs on changes that can't affect 'Mobile Release (Android + iOS)'  [estimated, HEURISTIC, confidence low]
+2. Runs on changes that can't affect 'Mobile Release (Android + iOS)'  [estimated, HEURISTIC, confidence low]
    saves ~1 min (~$0.01 est.)  in .github/workflows/mobile-release.yml
    1 of 6 runs with known changed files touched only docs/media files, e.g. README.en.md, README.md, docs/features.md, docs/features.zh-CN.md
    fix:

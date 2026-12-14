@@ -5,14 +5,14 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\avivsinai__agent-message-queue\report.md and examples\batch\avivsinai__agent-message-queue\report.json
-actionwaste: avivsinai/agent-message-queue  (last 30 days, 100 runs, 604 billable min)
+actionwaste: avivsinai/agent-message-queue  (last 30 days, 100 runs, 598 billable min)
 
 Observed waste :        0 min  ~$0.00 (estimate)
-Est. potential :     11.2 min  ~$0.07 (estimate, assumption-based)
+Est. potential :     10.2 min  ~$0.06 (estimate, assumption-based)
 
 1. Dependency setup without a cache in '.github/workflows/ci.yml'  [estimated, confidence medium]
    saves ~10.2 min (~$0.06 est.)  in .github/workflows/ci.yml
-   43 executions of 2 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm ci --legacy-peer-deps --ignore-scrip` with no dependency cache
+   44 executions of 2 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm ci --legacy-peer-deps --ignore-scrip` with no dependency cache
    fix:
      # in .github/workflows/ci.yml
      - uses: actions/setup-node@v4
@@ -25,47 +25,5 @@ Est. potential :     11.2 min  ~$0.07 (estimate, assumption-based)
          key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
          restore-keys: |
            ${{ runner.os }}-deps-
-
-2. Dependency setup without a cache in '.github/workflows/board-plugin.yml'  [estimated, confidence medium]
-   saves ~0.6 min (~$0.00 est.)  in .github/workflows/board-plugin.yml
-   25 executions of 2 setup/install step(s) took 1 min in total: actions/setup-node without `cache`; `npm install --global --no-fund --no-audi` with no dependency cache
-   fix:
-     # in .github/workflows/board-plugin.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
-     - uses: actions/cache@v4
-       with:
-         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
-         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-deps-
-
-3. Dependency setup without a cache in '.github/workflows/release.yml'  [estimated, confidence medium]
-   saves ~0.3 min (~$0.00 est.)  in .github/workflows/release.yml
-   7 executions of 2 setup/install step(s) took 0 min in total: actions/setup-node without `cache`; `npm install -g skild@0.13.1` with no dependency cache
-   fix:
-     # in .github/workflows/release.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
-     - uses: actions/cache@v4
-       with:
-         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
-         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-deps-
-
-4. Dependency setup without a cache in '.github/workflows/release-please.yml'  [estimated, confidence medium]
-   saves ~0.1 min (~$0.00 est.)  in .github/workflows/release-please.yml
-   4 executions of 1 setup/install step(s) took 0 min in total: actions/setup-node without `cache`
-   fix:
-     # in .github/workflows/release-please.yml
-     - uses: actions/setup-node@v4
-       with:
-         node-version: <keep your version>
-         cache: npm   # or yarn / pnpm
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

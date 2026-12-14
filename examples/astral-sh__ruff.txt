@@ -11,16 +11,16 @@ Listing completed runs since 2026-11-14 ...
   jobs 250/250
 Analysing ...
 Wrote examples\astral-sh__ruff\report.md and examples\astral-sh__ruff\report.json
-actionwaste: astral-sh/ruff  (last 30 days, 246 runs, 8,589 billable min)
+actionwaste: astral-sh/ruff  (last 30 days, 246 runs, 8,584 billable min)
 
 Observed waste :        8 min  ~$0.44 (estimate)
 Est. potential :     14.6 min  ~$0.09 (estimate, assumption-based)
 
-1. Flaky job 'cargo test'  [observed]
+1. Flaky job 'cargo test (namespace-profile-macos-15)'  [observed]
    saves ~7 min (~$0.43 est.)  in .github/workflows/ci.yaml
-   2 commit(s) where 'cargo test' failed and then passed without code changes; usually failing in step 'Run tests'
+   2 commit(s) where 'cargo test (namespace-profile-macos-15)' failed and then passed without code changes; usually failing in step 'Run tests'
    fix:
-     # in .github/workflows/ci.yaml, job 'cargo test': wrap the unstable step (stop-gap, then fix the root cause)
+     # in .github/workflows/ci.yaml, job 'cargo test (namespace-profile-macos-15)': wrap the unstable step (stop-gap, then fix the root cause)
      - name: Run tests
        uses: nick-fields/retry@v3
        with:

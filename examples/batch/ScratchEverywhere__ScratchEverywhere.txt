@@ -5,20 +5,10 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\ScratchEverywhere__ScratchEverywhere\report.md and examples\batch\ScratchEverywhere__ScratchEverywhere\report.json
-actionwaste: ScratchEverywhere/ScratchEverywhere  (last 30 days, 100 runs, 1,236 billable min)
+actionwaste: ScratchEverywhere/ScratchEverywhere  (last 30 days, 100 runs, 1,208 billable min)
 
 Observed waste :        0 min  ~$0.00 (estimate)
-Est. potential :     85.0 min  ~$0.51 (estimate, assumption-based)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
-1. Cache 'buildkit-blob-1-sha256:' is written but almost never reused  [estimated, confidence low]
-   saves ~85.0 min (~$0.51 est.)  in (cache key: buildkit-blob-1-sha256:)
-   85 of 90 caches with this key prefix were never read after being saved
-   fix:
-     - uses: actions/cache@v4
-       with:
-         path: <same path as today>
-         key: ${{ runner.os }}-buildkit-blob-1-sha256:-${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-buildkit-blob-1-sha256:-
-
+No waste patterns found.
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

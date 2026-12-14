@@ -206,7 +206,9 @@ class Detectors(unittest.TestCase):
         r.jobs = [job(r.id, 0, 10, name="build", steps=steps)]
         r2.jobs = [job(r2.id, 30, 10, name="build", steps=steps)]
         data = Data("o/r", 30, runs=[r, r2])
-        fs = D.slow_steps(data, FakeCtx(data, {CI: "jobs: {}"}))
+        wf = ("jobs:\n  build:\n    steps:\n      - name: Build and push Docker image\n"
+              "        uses: docker/build-push-action@v6\n        with:\n          push: true\n")
+        fs = D.slow_steps(data, FakeCtx(data, {CI: wf}))
         self.assertEqual(len(fs), 1)
         self.assertIn("cache-from: type=gha", fs[0].fix_yaml)
 
@@ -216,6 +218,80 @@ class Detectors(unittest.TestCase):
         for f in D.run_all(data, FakeCtx(data)):
             self.assertTrue(f.fix_yaml.strip())
             self.assertGreater(f.minutes, 0)
+
+
+class Regressions(unittest.TestCase):
+    """One test per detector bug found by the hand-checked precision sample (examples/PRECISION.md)."""
+
+    def test_job_that_never_got_a_runner_is_not_billed(self):
+        from actionwaste.collect import parse_job
+        j = parse_job({"id": 1, "name": "x", "conclusion": "cancelled", "started_at": "2026-12-13T04:07:58Z",
+                       "completed_at": "2026-12-14T04:07:58Z", "labels": ["ubuntu-24.04"], "runner_name": "", "steps": []}, 9)
+        self.assertEqual(j.minutes, 0)   # queued 24h then cancelled: GitHub bills nothing
+        ran = parse_job({"id": 2, "name": "x", "conclusion": "success", "started_at": "2026-12-13T04:00:00Z",
+                         "completed_at": "2026-12-13T04:03:10Z", "labels": [], "runner_name": "GitHub Actions 1",
+                         "steps": [{"name": "s", "conclusion": "success", "started_at": None, "completed_at": None}]}, 9)
+        self.assertEqual(ran.minutes, 4)
+
+    def test_default_branch_pushes_with_pr_numbers_are_not_superseded(self):
+        # pushes to the default branch list unrelated PRs in `pull_requests`; they must still be excluded
+        a = run(0, 10, branch="main", pr=78)
+        b = run(3, 10, branch="main", pr=78)
+        data = Data("o/r", 30, default_branch="main", runs=[a, b])
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+
+    def test_newer_run_that_never_ran_does_not_supersede(self):
+        a = run(0, 30, branch="feat")
+        b = run(5, 0, branch="feat", jobs=[])
+        b.jobs = [job(b.id, 5, 1440, concl="cancelled")]
+        b.jobs[0].ran = False
+        data = Data("o/r", 30, runs=[a, b])
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+
+    def test_matrix_legs_in_the_same_attempt_are_not_flaky(self):
+        r = run(0, 5, sha="a1" * 20, jobs=[])
+        r.jobs = [job(r.id, 0, 4, name="execute (a)", concl="failure"), job(r.id, 0, 1, name="execute (b)")]
+        data = Data("o/r", 30, runs=[r])
+        self.assertEqual(D.flaky_jobs(data, FakeCtx(data)), [])
+        r2 = run(0, 5, sha="a2" * 20, jobs=[])    # even the same exact name in one attempt is not a retry
+        r2.jobs = [job(r2.id, 0, 4, name="execute", concl="failure"), job(r2.id, 0, 1, name="execute")]
+        data = Data("o/r", 30, runs=[r2])
+        self.assertEqual(D.flaky_jobs(data, FakeCtx(data)), [])
+
+    def test_txt_files_are_not_treated_as_docs(self):
+        runs = [run(0, 5, event="push", branch="main")]
+        data = Data("o/r", 30, runs=runs)
+        ctx = FakeCtx(data, {CI: "on:\n  push:\n"}, {runs[0].id: ["crates/chain/test-checkpoints.txt"]})
+        self.assertEqual(D.paths_filters(data, ctx), [])
+
+    def test_only_build_push_action_steps_get_docker_cache_advice(self):
+        steps = [Step("Build the Docker image", "success", T0, T0 + timedelta(minutes=8))]
+        r, r2 = run(0, 10, jobs=[]), run(30, 10, jobs=[])
+        r.jobs = [job(r.id, 0, 10, name="b", steps=steps)]
+        r2.jobs = [job(r2.id, 30, 10, name="b", steps=steps)]
+        data = Data("o/r", 30, runs=[r, r2])
+        wf = "jobs:\n  b:\n    steps:\n      - name: Build the Docker image\n        run: docker build . -t x\n"
+        self.assertEqual(D.slow_steps(data, FakeCtx(data, {CI: wf})), [])
+        steps2 = [Step("Run pnpm --filter x run test:docker", "success", T0, T0 + timedelta(minutes=8))]
+        r.jobs = [job(r.id, 0, 10, name="t", steps=steps2)]
+        r2.jobs = [job(r2.id, 30, 10, name="t", steps=steps2)]
+        wf2 = "jobs:\n  t:\n    steps:\n      - run: pnpm --filter x run test:docker\n"
+        self.assertEqual(D.slow_steps(data, FakeCtx(data, {CI: wf2})), [])
+
+    def test_global_installs_and_bare_setup_do_not_ask_for_a_dependency_cache(self):
+        for txt in ("steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - run: npm install -g skild@1\n",
+                    "steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - run: node scripts/cut.mjs\n"):
+            r = run(0, 5, jobs=[])
+            r.jobs = [job(r.id, 0, 5, steps=[Step("Run actions/setup-node@v4", "success", T0, T0 + timedelta(seconds=30)),
+                                             Step("Run npm install -g skild@1", "success", T0, T0 + timedelta(seconds=60))])]
+            data = Data("o/r", 30, runs=[r])
+            self.assertEqual(D.missing_caches(data, FakeCtx(data, {CI: txt})), [], txt)
+
+    def test_buildkit_managed_cache_entries_are_ignored(self):
+        caches = [{"key": f"buildkit-blob-1-sha256:{i:064x}", "created_at": "2026-12-01T10:00:00Z",
+                   "last_accessed_at": "2026-12-01T10:00:05Z"} for i in range(8)]
+        data = Data("o/r", 30, runs=[], caches=caches)
+        self.assertEqual(D.cache_churn(data, FakeCtx(data)), [])
 
 
 class Yaml(unittest.TestCase):

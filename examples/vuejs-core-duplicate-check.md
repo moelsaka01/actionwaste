@@ -15,4 +15,4 @@ What really overlaps is the `continuous-release` job (it publishes preview packa
 
 **Fix in actionwaste:** the duplicate detector now compares per job, counts only jobs that actually executed in both runs (skipped jobs cost nothing), takes the cheaper copy as the waste, and only suggests limiting `push` when every job in the push run is duplicated. Otherwise it suggests an `if:` on just the duplicated jobs, with medium confidence and a note that it may be intentional. Regression tests were added.
 
-Result for vuejs/core now: 27 observed minutes, down from 201.
+Result for vuejs/core now: 26 observed minutes (after the later fixes too), down from 201.

@@ -5,31 +5,10 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\NeverSight__NeverD\report.md and examples\batch\NeverSight__NeverD\report.json
-actionwaste: NeverSight/NeverD  (last 30 days, 45 runs, 5,129 billable min)
+actionwaste: NeverSight/NeverD  (last 30 days, 51 runs, 9,329 billable min)
 
-warning: Skipped run 49136586682: jobs unavailable (None).
-warning: Skipped run 49129641604: jobs unavailable (None).
-warning: Skipped run 49128733004: jobs unavailable (None).
-warning: Skipped run 49126439637: jobs unavailable (None).
-warning: Skipped run 49126013342: jobs unavailable (None).
-warning: Skipped run 49123627671: jobs unavailable (None).
-warning: Skipped run 49116499924: jobs unavailable (None).
-warning: Skipped run 49110081619: jobs unavailable (None).
-warning: Skipped run 49108610635: jobs unavailable (None).
-warning: Skipped run 49108062457: jobs unavailable (None).
-Observed waste :       11 min  ~$0.29 (estimate)
+Observed waste :        0 min  ~$0.00 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
-1. Flaky job 'qualify'  [observed]
-   saves ~11 min (~$0.29 est.)  in .github/workflows/ci.yml
-   2 commit(s) where 'qualify' failed and then passed without code changes; usually failing in step 'Compare original and generated fatal diagnostics'
-   fix:
-     # in .github/workflows/ci.yml, job 'qualify': wrap the unstable step (stop-gap, then fix the root cause)
-     - name: Compare original and generated fatal diagnostics
-       uses: nick-fields/retry@v3
-       with:
-         timeout_minutes: 10
-         max_attempts: 2
-         command: <the command from the original step>
-
+No waste patterns found.
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,6 +1,6 @@
 # actionwaste report: astral-sh/ruff
 
-Last 30 days, 246 completed runs analysed (8,589 billable minutes). Generated 2026-12-14.
+Last 30 days, 246 completed runs analysed (8,584 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -14,7 +14,7 @@ Last 30 days, 246 completed runs analysed (8,589 billable minutes). Generated 20
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'cargo test' | 7 | ~$0.43 | observed |
+| 1 | Flaky job 'cargo test (namespace-profile-macos-15)' | 7 | ~$0.43 | observed |
 | 2 | Flaky job 'all required checks passed' | 1 | ~$0.01 | observed |
 | 3 | Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml' | 8.6 | ~$0.05 | estimated, confidence medium |
 | 4 | Cache 'prek' is written but almost never reused | 1.9 | ~$0.01 | estimated, confidence low |
@@ -23,14 +23,14 @@ Last 30 days, 246 completed runs analysed (8,589 billable minutes). Generated 20
 | 7 | Cache 'codspeed-instruments-simulation-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused | 1.1 | ~$0.01 | estimated, confidence low |
 | 8 | Cache 'v0-rust-typing_conformance-Linux-x64-7afd887f-5200f8b6' is written but almost never reused | 0.8 | ~$0.00 | estimated, confidence low |
 
-## 1. Flaky job 'cargo test'
+## 1. Flaky job 'cargo test (namespace-profile-macos-15)'
 
 **Saves about 7 min (~$0.43 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yaml`
 
 Paste this:
 
 ```yaml
-# in .github/workflows/ci.yaml, job 'cargo test': wrap the unstable step (stop-gap, then fix the root cause)
+# in .github/workflows/ci.yaml, job 'cargo test (namespace-profile-macos-15)': wrap the unstable step (stop-gap, then fix the root cause)
 - name: Run tests
   uses: nick-fields/retry@v3
   with:
@@ -42,7 +42,7 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 2 commit(s) where 'cargo test' failed and then passed without code changes; usually failing in step 'Run tests'
+- 2 commit(s) where 'cargo test (namespace-profile-macos-15)' failed and then passed without code changes; usually failing in step 'Run tests'
 
 ## 2. Flaky job 'all required checks passed'
 

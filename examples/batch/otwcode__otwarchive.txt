@@ -5,7 +5,7 @@ Listing completed runs since 2026-11-14 ...
   jobs 100/100
 Analysing ...
 Wrote examples\batch\otwcode__otwarchive\report.md and examples\batch\otwcode__otwarchive\report.json
-actionwaste: otwcode/otwarchive  (last 30 days, 99 runs, 3,051 billable min)
+actionwaste: otwcode/otwarchive  (last 30 days, 99 runs, 3,039 billable min)
 
 Observed waste :       24 min  ~$0.14 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)

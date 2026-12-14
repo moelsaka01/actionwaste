@@ -1,6 +1,6 @@
 # actionwaste report: VoX/lod-server-support
 
-Last 30 days, 100 completed runs analysed (457 billable minutes). Generated 2026-12-14.
+Last 30 days, 100 completed runs analysed (473 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 

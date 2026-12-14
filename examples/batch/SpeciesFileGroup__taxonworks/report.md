@@ -1,37 +1,27 @@
 # actionwaste report: SpeciesFileGroup/taxonworks
 
-Last 30 days, 92 completed runs analysed (2,908 billable minutes). Generated 2026-12-14.
+Last 30 days, 100 completed runs analysed (3,243 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
 > All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.
 > Rates source: live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today).
 
-> Warning: Skipped run 47608737439: jobs unavailable (None).
-> Warning: Skipped run 47600232692: jobs unavailable (None).
-> Warning: Skipped run 47493598868: jobs unavailable (None).
-> Warning: Skipped run 47481090407: jobs unavailable (None).
-> Warning: Skipped run 47446325327: jobs unavailable (None).
-> Warning: Skipped run 47446325210: jobs unavailable (None).
-> Warning: Skipped run 47446229278: jobs unavailable (None).
-> Warning: Skipped run 47446208948: jobs unavailable (None).
-> Warning: Cache list unavailable (None); cache-churn check skipped.
-
 ## What you can save
 
-- **Observed waste:** 45 min (~$0.27 est.), 1.5% of analysed minutes
-- **Estimated further savings (assumption-based):** 257.2 min (~$1.54 est.)
+- **Observed waste:** 31 min (~$0.19 est.), 1.0% of analysed minutes
+- **Estimated further savings (assumption-based):** 294.7 min (~$1.77 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Flaky job 'deliver' | 26 | ~$0.16 | observed |
-| 2 | Flaky job 'build' | 19 | ~$0.11 | observed |
-| 3 | Runs on changes that can't affect 'build' | 218 | ~$1.31 | estimated, HEURISTIC, confidence medium |
-| 4 | Slow step 'Build the Docker image' in job 'deliver' | 39.2 | ~$0.24 | estimated, confidence low |
+| 1 | Flaky job 'deliver' | 31 | ~$0.19 | observed |
+| 2 | Runs on changes that can't affect 'build' | 218 | ~$1.31 | estimated, HEURISTIC, confidence medium |
+| 3 | Runs on changes that can't affect 'deliver' | 66 | ~$0.40 | estimated, HEURISTIC, confidence medium |
+| 4 | Cache 'codeql-trap-1-2.27.6-javascript' is written but almost never reused | 10.7 | ~$0.06 | estimated, confidence low |
 
 ## 1. Flaky job 'deliver'
 
-**Saves about 26 min (~$0.16 est.)** over this window. Type: observed. Workflow: `.github/workflows/deliver.yml`
+**Saves about 31 min (~$0.19 est.)** over this window. Type: observed. Workflow: `.github/workflows/deliver.yml`
 
 Paste this:
 
@@ -48,30 +38,9 @@ Paste this:
 These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
 
 Evidence:
-- 1 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'
+- 2 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'
 
-## 2. Flaky job 'build'
-
-**Saves about 19 min (~$0.11 est.)** over this window. Type: observed. Workflow: `.github/workflows/build.yml`
-
-Paste this:
-
-```yaml
-# in .github/workflows/build.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)
-- name: Run tests
-  uses: nick-fields/retry@v3
-  with:
-    timeout_minutes: 10
-    max_attempts: 2
-    command: <the command from the original step>
-```
-
-These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
-
-Evidence:
-- 1 commit(s) where 'build' failed and then passed without code changes; usually failing in step 'Run tests'
-
-## 3. Runs on changes that can't affect 'build'
+## 2. Runs on changes that can't affect 'build'
 
 **Saves about 218 min (~$1.31 est.)** over this window. Type: estimated, HEURISTIC, confidence medium. Workflow: `.github/workflows/build.yml`
 
@@ -93,26 +62,51 @@ on:
 HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.
 
 Evidence:
-- 3 of 23 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
+- 3 of 25 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
 
-## 4. Slow step 'Build the Docker image' in job 'deliver'
+## 3. Runs on changes that can't affect 'deliver'
 
-**Saves about 39.2 min (~$0.24 est.)** over this window. Type: estimated, confidence low. Workflow: `.github/workflows/deliver.yml`
+**Saves about 66 min (~$0.40 est.)** over this window. Type: estimated, HEURISTIC, confidence medium. Workflow: `.github/workflows/deliver.yml`
+
+> **Heuristic finding, confidence medium.** Review before applying.
 
 Paste this:
 
 ```yaml
-# .github/workflows/deliver.yml, job 'deliver'
-# in the docker/build-push-action step
-  with:
-    cache-from: type=gha
-    cache-to: type=gha,mode=max
+# add under the push / pull_request triggers in .github/workflows/deliver.yml
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    paths-ignore:
+      - '**.md'
 ```
 
-Docker builds can reuse layers through the GitHub cache backend (assumed ~50% faster on warm cache).
+HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.
 
 Evidence:
-- median 2.1 min, 78 min total over 34 runs
+- 3 of 24 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md
+
+## 4. Cache 'codeql-trap-1-2.27.6-javascript' is written but almost never reused
+
+**Saves about 10.7 min (~$0.06 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: codeql-trap-1-2.27.6-javascript)`
+
+Paste this:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: <same path as today>
+    key: ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-${{ hashFiles('**/<lockfile>') }}
+    restore-keys: |
+      ${{ runner.os }}-codeql-trap-1-2.27.6-javascript-
+```
+
+Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
+
+Evidence:
+- 32 of 42 caches with this key prefix were never read after being saved
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

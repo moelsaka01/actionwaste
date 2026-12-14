@@ -1,0 +1,205 @@
+{
+ "repos": 40,
+ "repos_with_observed_waste": 25,
+ "repos_with_5pct_or_more": 4,
+ "median_share_all": 0.19,
+ "median_share_among_repos_with_waste": 0.46,
+ "mean_share": 1.45,
+ "total_minutes": 121407,
+ "total_observed": 1441,
+ "pooled_share": 1.19,
+ "observed_by_kind_repos": {
+  "flaky": 19,
+  "superseded": 5,
+  "duplicate": 6
+ },
+ "observed_by_kind_minutes": {
+  "flaky": 180,
+  "superseded": 543,
+  "duplicate": 719
+ },
+ "estimated_by_kind_repos": {
+  "no-cache": 10,
+  "paths": 12,
+  "cache-miss": 4,
+  "slow-step": 1
+ },
+ "languages": null,
+ "survival": [
+  {
+   "n": 1,
+   "kind": "slow-step",
+   "repo": "Parcha-ai/agentrun",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 2,
+   "kind": "slow-step",
+   "repo": "SpeciesFileGroup/taxonworks",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 3,
+   "kind": "slow-step",
+   "repo": "haileyok/cocoon",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 4,
+   "kind": "cache-miss",
+   "repo": "AixleHQ/flow",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 5,
+   "kind": "cache-miss",
+   "repo": "w0otdev/V-Notch",
+   "verdict": "intentional",
+   "still_reported": true
+  },
+  {
+   "n": 6,
+   "kind": "cache-miss",
+   "repo": "synnaxlabs/synnax",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 7,
+   "kind": "superseded",
+   "repo": "frostwire/frostwire",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 8,
+   "kind": "superseded",
+   "repo": "errhythm/ccswap",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 9,
+   "kind": "superseded",
+   "repo": "lalalune/hyperliquid-source",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 10,
+   "kind": "superseded",
+   "repo": "frostwire/frostwire",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 11,
+   "kind": "duplicate",
+   "repo": "Particular/docs.particular.net",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 12,
+   "kind": "duplicate",
+   "repo": "zakura-core/zakura",
+   "verdict": "real",
+   "still_reported": false
+  },
+  {
+   "n": 13,
+   "kind": "duplicate",
+   "repo": "zakura-core/zakura",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 14,
+   "kind": "duplicate",
+   "repo": "drevops/vortex",
+   "verdict": "intentional",
+   "still_reported": true
+  },
+  {
+   "n": 15,
+   "kind": "paths",
+   "repo": "Parcha-ai/agentrun",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 16,
+   "kind": "paths",
+   "repo": "zakura-core/zakura",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 17,
+   "kind": "paths",
+   "repo": "zakura-core/zakura",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 18,
+   "kind": "paths",
+   "repo": "EssentialsX/Essentials",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 19,
+   "kind": "flaky",
+   "repo": "otwcode/otwarchive",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 20,
+   "kind": "flaky",
+   "repo": "hpoenixf/open-etf-agent",
+   "verdict": "intentional",
+   "still_reported": true
+  },
+  {
+   "n": 21,
+   "kind": "flaky",
+   "repo": "VoX/lod-server-support",
+   "verdict": "real",
+   "still_reported": true
+  },
+  {
+   "n": 22,
+   "kind": "flaky",
+   "repo": "Dicklesworthstone/frankenlibc",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 23,
+   "kind": "no-cache",
+   "repo": "avivsinai/agent-message-queue",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 24,
+   "kind": "no-cache",
+   "repo": "Parcha-ai/agentrun",
+   "verdict": "false positive",
+   "still_reported": false
+  },
+  {
+   "n": 25,
+   "kind": "no-cache",
+   "repo": "avivsinai/agent-message-queue",
+   "verdict": "false positive",
+   "still_reported": false
+  }
+ ]
+}

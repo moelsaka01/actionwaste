@@ -1,7 +1,7 @@
 {
   "repo": "django/django",
   "days": 30,
-  "generated": "2026-12-14T06:17:13+00:00",
+  "generated": "2026-12-14T06:55:18+00:00",
   "private_repo": false,
   "runs_analysed": 250,
   "total_billable_minutes": 516,
@@ -14,8 +14,8 @@
       "cost_usd_estimate": 0.04
     },
     "estimated": {
-      "minutes": 9.6,
-      "cost_usd_estimate": 0.07
+      "minutes": 0,
+      "cost_usd_estimate": 0
     }
   },
   "findings": [
@@ -34,38 +34,6 @@
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
       "fix_yaml": "# in .github/workflows/check_pr_quality.yml, job 'Run Quality Checks on a PR': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run PR quality checks\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/check_pr_limit.yml'",
-      "workflow": ".github/workflows/check_pr_limit.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 4.8,
-      "cost_usd_estimate": 0.04,
-      "occurrences": 84,
-      "evidence": [
-        "84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/check_pr_limit.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n"
-    },
-    {
-      "kind": "no-cache",
-      "title": "Dependency setup without a cache in '.github/workflows/check_pr_quality.yml'",
-      "workflow": ".github/workflows/check_pr_quality.yml",
-      "category": "estimated",
-      "heuristic": false,
-      "confidence": "medium",
-      "minutes_saved": 4.8,
-      "cost_usd_estimate": 0.04,
-      "occurrences": 84,
-      "evidence": [
-        "84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`"
-      ],
-      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
-      "fix_yaml": "# in .github/workflows/check_pr_quality.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n"
     }
   ]
 }

@@ -14,7 +14,7 @@ Wrote examples\django__django\report.md and examples\django__django\report.json
 actionwaste: django/django  (last 30 days, 250 runs, 516 billable min)
 
 Observed waste :        7 min  ~$0.04 (estimate)
-Est. potential :      9.6 min  ~$0.07 (estimate, assumption-based)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
 
 1. Flaky job 'Run Quality Checks on a PR'  [observed]
    saves ~7 min (~$0.04 est.)  in .github/workflows/check_pr_quality.yml
@@ -27,25 +27,5 @@ Est. potential :      9.6 min  ~$0.07 (estimate, assumption-based)
          timeout_minutes: 10
          max_attempts: 2
          command: <the command from the original step>
-
-2. Dependency setup without a cache in '.github/workflows/check_pr_limit.yml'  [estimated, confidence medium]
-   saves ~4.8 min (~$0.04 est.)  in .github/workflows/check_pr_limit.yml
-   84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`
-   fix:
-     # in .github/workflows/check_pr_limit.yml
-     - uses: actions/setup-python@v5
-       with:
-         python-version: <keep your version>
-         cache: pip   # or pipenv / poetry
-
-3. Dependency setup without a cache in '.github/workflows/check_pr_quality.yml'  [estimated, confidence medium]
-   saves ~4.8 min (~$0.04 est.)  in .github/workflows/check_pr_quality.yml
-   84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`
-   fix:
-     # in .github/workflows/check_pr_quality.yml
-     - uses: actions/setup-python@v5
-       with:
-         python-version: <keep your version>
-         cache: pip   # or pipenv / poetry
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,50 +1,22 @@
 {
   "repo": "NeverSight/NeverD",
   "days": 30,
-  "generated": "2026-12-14T06:09:11+00:00",
+  "generated": "2026-12-14T06:52:47+00:00",
   "private_repo": false,
-  "runs_analysed": 45,
-  "total_billable_minutes": 5129,
+  "runs_analysed": 51,
+  "total_billable_minutes": 9329,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
-  "warnings": [
-    "Skipped run 49136586682: jobs unavailable (None).",
-    "Skipped run 49129641604: jobs unavailable (None).",
-    "Skipped run 49128733004: jobs unavailable (None).",
-    "Skipped run 49126439637: jobs unavailable (None).",
-    "Skipped run 49126013342: jobs unavailable (None).",
-    "Skipped run 49123627671: jobs unavailable (None).",
-    "Skipped run 49116499924: jobs unavailable (None).",
-    "Skipped run 49110081619: jobs unavailable (None).",
-    "Skipped run 49108610635: jobs unavailable (None).",
-    "Skipped run 49108062457: jobs unavailable (None)."
-  ],
+  "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 11,
-      "cost_usd_estimate": 0.29
+      "minutes": 0,
+      "cost_usd_estimate": 0
     },
     "estimated": {
       "minutes": 0,
       "cost_usd_estimate": 0
     }
   },
-  "findings": [
-    {
-      "kind": "flaky",
-      "title": "Flaky job 'qualify'",
-      "workflow": ".github/workflows/ci.yml",
-      "category": "observed",
-      "heuristic": false,
-      "confidence": "high",
-      "minutes_saved": 11,
-      "cost_usd_estimate": 0.29,
-      "occurrences": 2,
-      "evidence": [
-        "2 commit(s) where 'qualify' failed and then passed without code changes; usually failing in step 'Compare original and generated fatal diagnostics'"
-      ],
-      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
-      "fix_yaml": "# in .github/workflows/ci.yml, job 'qualify': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Compare original and generated fatal diagnostics\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
-    }
-  ]
+  "findings": []
 }

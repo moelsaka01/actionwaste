@@ -117,3 +117,10 @@ SETUP_CACHE_KEYS = {
 INSTALL_RE = re.compile(
     r"\b(npm (ci|install)|yarn( install)?|pnpm (install|i)|pip3? install|poetry install|pipenv install|"
     r"bundle install|composer install|mvn |gradle|\./gradlew|cargo (build|test|fetch)|go mod download)\b")
+
+# installing a global tool (a CLI) has no lockfile to key a dependency cache on
+GLOBAL_INSTALL_RE = re.compile(r"\b(npm|pnpm|yarn)\b[^\n|;&]*\s(-g|--global)\b|\bnpm\s+(-g|--global)\b|pip3? install\s+--user")
+
+
+def is_dependency_install(run: str | None) -> bool:
+    return bool(run and INSTALL_RE.search(run) and not GLOBAL_INSTALL_RE.search(run))

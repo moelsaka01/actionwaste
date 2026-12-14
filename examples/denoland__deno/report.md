@@ -1,6 +1,6 @@
 # actionwaste report: denoland/deno
 
-Last 30 days, 140 completed runs analysed (46,575 billable minutes). Generated 2026-12-13.
+Last 30 days, 139 completed runs analysed (46,012 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -10,7 +10,7 @@ Last 30 days, 140 completed runs analysed (46,575 billable minutes). Generated 2
 ## What you can save
 
 - **Observed waste:** 253 min (~$6.59 est.), 0.5% of analysed minutes
-- **Estimated further savings (assumption-based):** 78.9 min (~$1.35 est.)
+- **Estimated further savings (assumption-based):** 77.6 min (~$1.33 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
@@ -18,7 +18,7 @@ Last 30 days, 140 completed runs analysed (46,575 billable minutes). Generated 2
 | 2 | Flaky job 'test integration' | 70 | ~$1.37 | observed |
 | 3 | Flaky job 'test node_compat' | 60 | ~$1.60 | observed |
 | 4 | Flaky job 'test' | 31 | ~$0.19 | observed |
-| 5 | Dependency setup without a cache in '.github/workflows/npm_publish.generated.yml' | 78.6 | ~$1.34 | estimated, confidence medium |
+| 5 | Dependency setup without a cache in '.github/workflows/npm_publish.generated.yml' | 77.3 | ~$1.32 | estimated, confidence medium |
 | 6 | Dependency setup without a cache in '.github/workflows/node_compat_test.generated.yml' | 0.3 | ~$0.01 | estimated, confidence medium |
 
 ## 1. Flaky job 'test specs'
@@ -107,7 +107,7 @@ Evidence:
 
 ## 5. Dependency setup without a cache in '.github/workflows/npm_publish.generated.yml'
 
-**Saves about 78.6 min (~$1.34 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/npm_publish.generated.yml`
+**Saves about 77.3 min (~$1.32 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/npm_publish.generated.yml`
 
 Paste this:
 
@@ -128,7 +128,7 @@ Paste this:
 Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
 
 Evidence:
-- 1961 executions of 4 setup/install step(s) took 112 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache
+- 1930 executions of 4 setup/install step(s) took 110 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache
 
 ## 6. Dependency setup without a cache in '.github/workflows/node_compat_test.generated.yml'
 

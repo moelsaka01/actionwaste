@@ -1,0 +1,55 @@
+{
+  "repo": "FEniCS/dolfinx",
+  "days": 30,
+  "generated": "2026-12-14T06:09:54+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 3754,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    },
+    "estimated": {
+      "minutes": 186.7,
+      "cost_usd_estimate": 1.18
+    }
+  },
+  "findings": [
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/ccpp.yml'",
+      "workflow": ".github/workflows/ccpp.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 178.7,
+      "cost_usd_estimate": 1.11,
+      "occurrences": 372,
+      "evidence": [
+        "372 executions of 10 setup/install step(s) took 255 min in total: actions/setup-python without `cache`; `pip install --group python/pyproject.tom` with no dependency cache; `pip install --group pyproject.toml:build` with no dependency cache; `pip install git+https://github.com/${{ e` with no dependency cache; `pip install --no-build-isolation ./basix` with no dependency cache; `pip install --no-build-isolation git+htt` with no dependency cache; `pip install pytest-xdist` with no dependency cache; `npm install --ignore-scripts --no-save -` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/ccpp.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/windows.yml'",
+      "workflow": ".github/workflows/windows.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 8.0,
+      "cost_usd_estimate": 0.07,
+      "occurrences": 142,
+      "evidence": [
+        "142 executions of 6 setup/install step(s) took 11 min in total: actions/setup-python without `cache`; `pip install .` with no dependency cache; `python -m pip install scikit-build-core[` with no dependency cache; `pip install --group pyproject.toml:build` with no dependency cache; `pip install gmsh networkx matplotlib sci` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/windows.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    }
+  ]
+}

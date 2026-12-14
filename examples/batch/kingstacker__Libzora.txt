@@ -1,0 +1,36 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\kingstacker__Libzora\report.md and examples\batch\kingstacker__Libzora\report.json
+actionwaste: kingstacker/Libzora  (last 30 days, 100 runs, 815 billable min)
+
+Observed waste :        3 min  ~$0.02 (estimate)
+Est. potential :      1.3 min  ~$0.01 (estimate, assumption-based)
+
+1. Flaky job 'Linux'  [observed]
+   saves ~3 min (~$0.02 est.)  in .github/workflows/cross-platform.yml
+   1 commit(s) where 'Linux' failed and then passed without code changes; usually failing in step 'Run quick portable tests'
+   fix:
+     # in .github/workflows/cross-platform.yml, job 'Linux': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run quick portable tests
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Cache 'nuget-v1-Linux-X64' is written but almost never reused  [estimated, confidence low]
+   saves ~1.3 min (~$0.01 est.)  in (cache key: nuget-v1-Linux-X64)
+   7 of 8 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-nuget-v1-Linux-X64-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-nuget-v1-Linux-X64-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

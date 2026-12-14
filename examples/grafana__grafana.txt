@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,14 +11,26 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\grafana__grafana\report.md and examples\grafana__grafana\report.json
-actionwaste: grafana/grafana  (last 30 days, 145 runs, 2,894 billable min)
+actionwaste: grafana/grafana  (last 30 days, 187 runs, 2,706 billable min)
 
-Observed waste :        0 min  ~$0.00 (estimate)
-Est. potential :     45.0 min  ~$0.27 (estimate, assumption-based)
+Observed waste :       17 min  ~$0.10 (estimate)
+Est. potential :     19.2 min  ~$0.12 (estimate, assumption-based)
 
-1. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused  [estimated, confidence low]
-   saves ~24.9 min (~$0.15 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-false- )
-   83 of 107 caches with this key prefix were never read after being saved
+1. Flaky job 'Compatibility'  [observed]
+   saves ~17 min (~$0.10 est.)  in .github/workflows/pr-test-compat.yml
+   1 commit(s) where 'Compatibility' failed and then passed without code changes
+   fix:
+     # in .github/workflows/pr-test-compat.yml, job 'Compatibility': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: <the failing step>
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused  [estimated, confidence low]
+   saves ~7.8 min (~$0.05 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-false- )
+   52 of 74 caches with this key prefix were never read after being saved
    fix:
      - uses: actions/cache@v4
        with:
@@ -27,20 +39,9 @@ Est. potential :     45.0 min  ~$0.27 (estimate, assumption-based)
          restore-keys: |
            ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-false- -
 
-2. Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused  [estimated, confidence low]
-   saves ~13.2 min (~$0.08 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-true- )
-   44 of 50 caches with this key prefix were never read after being saved
-   fix:
-     - uses: actions/cache@v4
-       with:
-         path: <same path as today>
-         key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -${{ hashFiles('**/<lockfile>') }}
-         restore-keys: |
-           ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -
-
 3. Cache 'e2e-build-backend-Linux' is written but almost never reused  [estimated, confidence low]
-   saves ~6.9 min (~$0.04 est.)  in (cache key: e2e-build-backend-Linux)
-   23 of 31 caches with this key prefix were never read after being saved
+   saves ~6.3 min (~$0.04 est.)  in (cache key: e2e-build-backend-Linux)
+   42 of 47 caches with this key prefix were never read after being saved
    fix:
      - uses: actions/cache@v4
        with:
@@ -48,5 +49,16 @@ Est. potential :     45.0 min  ~$0.27 (estimate, assumption-based)
          key: ${{ runner.os }}-e2e-build-backend-Linux-${{ hashFiles('**/<lockfile>') }}
          restore-keys: |
            ${{ runner.os }}-e2e-build-backend-Linux-
+
+4. Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused  [estimated, confidence low]
+   saves ~5.1 min (~$0.03 est.)  in (cache key: frontend-build-v2-Linux- sourcemaps-true- )
+   34 of 41 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -
 
 Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

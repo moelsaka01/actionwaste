@@ -1,24 +1,22 @@
 # actionwaste report: astral-sh/ruff
 
-Last 30 days, 243 completed runs analysed (8,415 billable minutes). Generated 2026-12-13.
+Last 30 days, 246 completed runs analysed (8,589 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
 > All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.
 > Rates source: live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today).
 
-> Warning: Skipped run 49113077341: jobs unavailable (502).
-
 ## What you can save
 
 - **Observed waste:** 8 min (~$0.44 est.), 0.1% of analysed minutes
-- **Estimated further savings (assumption-based):** 14.5 min (~$0.09 est.)
+- **Estimated further savings (assumption-based):** 14.6 min (~$0.09 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
 | 1 | Flaky job 'cargo test' | 7 | ~$0.43 | observed |
 | 2 | Flaky job 'all required checks passed' | 1 | ~$0.01 | observed |
-| 3 | Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml' | 8.5 | ~$0.05 | estimated, confidence medium |
+| 3 | Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml' | 8.6 | ~$0.05 | estimated, confidence medium |
 | 4 | Cache 'prek' is written but almost never reused | 1.9 | ~$0.01 | estimated, confidence low |
 | 5 | Cache 'codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused | 1.1 | ~$0.01 | estimated, confidence low |
 | 6 | Cache 'codspeed-instruments-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused | 1.1 | ~$0.01 | estimated, confidence low |
@@ -69,7 +67,7 @@ Evidence:
 
 ## 3. Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml'
 
-**Saves about 8.5 min (~$0.05 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/publish-ty-playground.yml`
+**Saves about 8.6 min (~$0.05 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/publish-ty-playground.yml`
 
 Paste this:
 
@@ -90,7 +88,7 @@ Paste this:
 Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
 
 Evidence:
-- 110 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache
+- 112 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache
 
 ## 4. Cache 'prek' is written but almost never reused
 
@@ -110,7 +108,7 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 14 of 18 caches with this key prefix were never read after being saved
+- 14 of 17 caches with this key prefix were never read after being saved
 
 ## 5. Cache 'codspeed-instruments-simulation-memory-ubuntu-24.04-X64-6.17.0-1019-aws-5.8.1' is written but almost never reused
 

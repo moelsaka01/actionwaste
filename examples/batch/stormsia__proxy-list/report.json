@@ -1,0 +1,39 @@
+{
+  "repo": "stormsia/proxy-list",
+  "days": 30,
+  "generated": "2026-12-14T05:27:03+00:00",
+  "private_repo": false,
+  "runs_analysed": 99,
+  "total_billable_minutes": 218,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    },
+    "estimated": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'deploy'",
+      "workflow": ".github/workflows/nextjs.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'deploy' failed and then passed without code changes; usually failing in step 'Deploy to GitHub Pages'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/nextjs.yml, job 'deploy': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Deploy to GitHub Pages\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    }
+  ]
+}

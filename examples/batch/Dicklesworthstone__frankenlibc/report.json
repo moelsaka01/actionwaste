@@ -1,0 +1,103 @@
+{
+  "repo": "Dicklesworthstone/frankenlibc",
+  "days": 30,
+  "generated": "2026-12-14T05:36:27+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 839,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 14,
+      "cost_usd_estimate": 0.08
+    },
+    "estimated": {
+      "minutes": 11.6,
+      "cost_usd_estimate": 0.07
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'execute'",
+      "workflow": ".github/workflows/native-global-scope.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 7,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'execute' failed and then passed without code changes; usually failing in step 'Compile all focused contracts without hiding later targets'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/native-global-scope.yml, job 'execute': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Compile all focused contracts without hiding later targets\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'execute'",
+      "workflow": ".github/workflows/native-size-relocations.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 4,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'execute' failed and then passed without code changes; usually failing in step 'Compile the native loader contract'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/native-size-relocations.yml, job 'execute': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Compile the native loader contract\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'stdio-regressions'",
+      "workflow": ".github/workflows/stdio-file-layout.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 3,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'stdio-regressions' failed and then passed without code changes; usually failing in step 'Recover from line-input allocation failure under real memory pressure'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/stdio-file-layout.yml, job 'stdio-regressions': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Recover from line-input allocation failure under real memory pressure\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/legacy-host-dns.yml'",
+      "workflow": ".github/workflows/legacy-host-dns.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 9.6,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 7,
+      "evidence": [
+        "7 executions of 1 setup/install step(s) took 14 min in total: `cargo build --release -p frankenlibc-abi` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/legacy-host-dns.yml\n- uses: Swatinem/rust-cache@v2\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'FrankenLibC CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "low",
+      "minutes_saved": 2,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 of 25 runs with known changed files touched only docs/media files, e.g. README.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/ci.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    }
+  ]
+}

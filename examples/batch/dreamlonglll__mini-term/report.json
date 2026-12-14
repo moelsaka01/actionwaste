@@ -1,0 +1,87 @@
+{
+  "repo": "dreamlonglll/mini-term",
+  "days": 30,
+  "generated": "2026-12-14T05:34:49+00:00",
+  "private_repo": false,
+  "runs_analysed": 98,
+  "total_billable_minutes": 6143,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 36,
+      "cost_usd_estimate": 1.76
+    },
+    "estimated": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Warm release'",
+      "workflow": ".github/workflows/cache-warm.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 26,
+      "cost_usd_estimate": 1.61,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Warm release' failed and then passed without code changes; usually failing in step 'Build GPUI app (+ syntax pack)'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/cache-warm.yml, job 'Warm release': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Build GPUI app (+ syntax pack)\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Windows check'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 9,
+      "cost_usd_estimate": 0.09,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Windows check' failed and then passed without code changes; usually failing in step 'Cargo test (crates without gpui)'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Windows check': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Cargo test (crates without gpui)\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'package-release'",
+      "workflow": ".github/workflows/release.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'package-release' failed and then passed without code changes; usually failing in step 'Download desktop build artifact'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/release.yml, job 'package-release': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Download desktop build artifact\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Mobile Release (Android + iOS)'",
+      "workflow": ".github/workflows/mobile-release.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "low",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 of 6 runs with known changed files touched only docs/media files, e.g. README.en.md, README.md, docs/features.md, docs/features.zh-CN.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs. The workflow mentions docs, so confidence is lowered.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/mobile-release.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n      - 'docs/**'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n      - 'docs/**'\n"
+    }
+  ]
+}

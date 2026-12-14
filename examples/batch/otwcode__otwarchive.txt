@@ -1,0 +1,49 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\otwcode__otwarchive\report.md and examples\batch\otwcode__otwarchive\report.json
+actionwaste: otwcode/otwarchive  (last 30 days, 99 runs, 3,051 billable min)
+
+Observed waste :       24 min  ~$0.14 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+1. Flaky job 'cucumber features/works'  [observed]
+   saves ~13 min (~$0.08 est.)  in .github/workflows/automated-tests.yml
+   1 commit(s) where 'cucumber features/works' failed and then passed without code changes; usually failing in step 'Run test group'
+   fix:
+     # in .github/workflows/automated-tests.yml, job 'cucumber features/works': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run test group
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'cucumber features/other_a'  [observed]
+   saves ~10 min (~$0.06 est.)  in .github/workflows/automated-tests.yml
+   1 commit(s) where 'cucumber features/other_a' failed and then passed without code changes; usually failing in step 'Run test group'
+   fix:
+     # in .github/workflows/automated-tests.yml, job 'cucumber features/other_a': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run test group
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Flaky job 'cucumber features/other_b'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/automated-tests.yml
+   1 commit(s) where 'cucumber features/other_b' failed and then passed without code changes; usually failing in step 'Run apt-get update'
+   fix:
+     # in .github/workflows/automated-tests.yml, job 'cucumber features/other_b': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run apt-get update
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

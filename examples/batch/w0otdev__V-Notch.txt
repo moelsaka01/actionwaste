@@ -1,0 +1,71 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\w0otdev__V-Notch\report.md and examples\batch\w0otdev__V-Notch\report.json
+actionwaste: w0otdev/V-Notch  (last 30 days, 100 runs, 1,300 billable min)
+
+Observed waste :      260 min  ~$2.29 (estimate)
+Est. potential :    124.2 min  ~$1.17 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'CI'  [observed]
+   saves ~233 min (~$2.03 est.)  in .github/workflows/ci.yml
+   commit 5f246c6 on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, Windo ran in push run #48988124054 and again in pull_request run #48988127988
+   fix:
+     # replace the `on:` block in .github/workflows/ci.yml
+     on:
+       push:
+         branches: [master]
+       pull_request:
+
+2. Flaky job 'Windows tests'  [observed]
+   saves ~26 min (~$0.26 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'Windows tests' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'
+   fix:
+     # in .github/workflows/ci.yml, job 'Windows tests': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run unit test shard 1
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Flaky job 'validate'  [observed]
+   saves ~2 min (~$0.01 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'validate' failed and then passed without code changes; usually failing in step 'Require all applicable checks'
+   fix:
+     # in .github/workflows/ci.yml, job 'validate': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Require all applicable checks
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Runs on changes that can't affect 'CI'  [estimated, HEURISTIC, confidence medium]
+   saves ~119 min (~$1.14 est.)  in .github/workflows/ci.yml
+   2 of 39 runs with known changed files touched only docs/media files, e.g. docs/PRIVACY_POLICY.md, docs/PRIVACY_POLICY_VI.md, docs/TERMS_OF_SERVICE.md, docs/TERMS_OF_SERVICE_VI.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/ci.yml
+     on:
+       push:
+         paths-ignore:
+           - 'docs/**'
+       pull_request:
+         paths-ignore:
+           - 'docs/**'
+
+5. Cache 'ci-success-v1' is written but almost never reused  [estimated, confidence low]
+   saves ~5.2 min (~$0.03 est.)  in (cache key: ci-success-v1)
+   24 of 24 caches with this key prefix were never read after being saved
+   fix:
+     - uses: actions/cache@v4
+       with:
+         path: <same path as today>
+         key: ${{ runner.os }}-ci-success-v1-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-ci-success-v1-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,0 +1,38 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\errhythm__ccswap\report.md and examples\batch\errhythm__ccswap\report.json
+actionwaste: errhythm/ccswap  (last 30 days, 100 runs, 1,589 billable min)
+
+Observed waste :       30 min  ~$0.65 (estimate)
+Est. potential :      0.1 min  ~$0.00 (estimate, assumption-based)
+
+1. Superseded runs in 'CI'  [observed]
+   saves ~30 min (~$0.65 est.)  in .github/workflows/ci.yml
+   run #48944014904 (pull_request on feature/codex-workload-models) was still running when a newer push started run #48944362878
+   fix:
+     # add at the top level of .github/workflows/ci.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+2. Dependency setup without a cache in '.github/workflows/publish.yml'  [estimated, confidence medium]
+   saves ~0.1 min (~$0.00 est.)  in .github/workflows/publish.yml
+   5 executions of 2 setup/install step(s) took 0 min in total: actions/setup-python without `cache`; `pip install build` with no dependency cache
+   fix:
+     # in .github/workflows/publish.yml
+     - uses: actions/setup-python@v5
+       with:
+         python-version: <keep your version>
+         cache: pip   # or pipenv / poetry
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

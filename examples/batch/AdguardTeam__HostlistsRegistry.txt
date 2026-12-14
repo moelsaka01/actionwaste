@@ -1,0 +1,41 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\AdguardTeam__HostlistsRegistry\report.md and examples\batch\AdguardTeam__HostlistsRegistry\report.json
+actionwaste: AdguardTeam/HostlistsRegistry  (last 30 days, 100 runs, 267 billable min)
+
+Observed waste :        1 min  ~$0.01 (estimate)
+Est. potential :     37.6 min  ~$0.23 (estimate, assumption-based)
+
+1. Flaky job 'Build Hostlists Registry'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/workflow.yml
+   1 commit(s) where 'Build Hostlists Registry' failed and then passed without code changes; usually failing in step 'yarn compose'
+   fix:
+     # in .github/workflows/workflow.yml, job 'Build Hostlists Registry': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: yarn compose
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Dependency setup without a cache in '.github/workflows/workflow.yml'  [estimated, confidence medium]
+   saves ~37.6 min (~$0.23 est.)  in .github/workflows/workflow.yml
+   175 executions of 4 setup/install step(s) took 54 min in total: actions/setup-node without `cache`; `yarn install` with no dependency cache; `yarn lint` with no dependency cache; `yarn compose` with no dependency cache
+   fix:
+     # in .github/workflows/workflow.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

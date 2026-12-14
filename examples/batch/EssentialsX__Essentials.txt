@@ -1,0 +1,48 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\EssentialsX__Essentials\report.md and examples\batch\EssentialsX__Essentials\report.json
+actionwaste: EssentialsX/Essentials  (last 30 days, 95 runs, 168 billable min)
+
+Observed waste :        1 min  ~$0.01 (estimate)
+Est. potential :        6 min  ~$0.04 (estimate, assumption-based)
+
+1. Superseded runs in 'Build Pull Request'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/build-pr.yml
+   run #49184971136 (pull_request on perf/command-tree-optimisation) was still running when a newer push started run #49185084748
+   fix:
+     # add at the top level of .github/workflows/build-pr.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/2.x' }}
+
+2. Runs on changes that can't affect 'Build EssentialsX'  [estimated, HEURISTIC, confidence low]
+   saves ~5 min (~$0.03 est.)  in .github/workflows/build-master.yml
+   1 of 10 runs with known changed files touched only docs/media files, e.g. README.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/build-master.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+3. Runs on changes that can't affect 'Command and Permissions Data'  [estimated, HEURISTIC, confidence low]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/upload-plugin-data.yml
+   1 of 10 runs with known changed files touched only docs/media files, e.g. README.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/upload-plugin-data.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

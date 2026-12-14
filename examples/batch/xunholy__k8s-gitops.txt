@@ -1,0 +1,14 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\xunholy__k8s-gitops\report.md and examples\batch\xunholy__k8s-gitops\report.json
+actionwaste: xunholy/k8s-gitops  (last 30 days, 95 runs, 158 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+No waste patterns found.
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

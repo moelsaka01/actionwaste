@@ -1,0 +1,127 @@
+{
+  "repo": "frostwire/frostwire",
+  "days": 30,
+  "generated": "2026-12-14T05:38:06+00:00",
+  "private_repo": false,
+  "runs_analysed": 99,
+  "total_billable_minutes": 1799,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 150,
+      "cost_usd_estimate": 1.25
+    },
+    "estimated": {
+      "minutes": 0.1,
+      "cost_usd_estimate": 0.0
+    }
+  },
+  "findings": [
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'desktop tests'",
+      "workflow": ".github/workflows/tests.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 66,
+      "cost_usd_estimate": 0.4,
+      "occurrences": 5,
+      "evidence": [
+        "run #49156547772 (push on 78) was still running when a newer push started run #49156590995",
+        "run #49156590995 (push on 78) was still running when a newer push started run #49156872749",
+        "run #49156872749 (push on 78) was still running when a newer push started run #49157700486",
+        "run #49157700486 (push on 78) was still running when a newer push started run #49159199934"
+      ],
+      "explanation": "5 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/tests.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}\n"
+    },
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'android unit tests'",
+      "workflow": ".github/workflows/android-unit-tests.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 53,
+      "cost_usd_estimate": 0.32,
+      "occurrences": 5,
+      "evidence": [
+        "run #49156547913 (push on 78) was still running when a newer push started run #49156591014",
+        "run #49156591014 (push on 78) was still running when a newer push started run #49156872664",
+        "run #49156872664 (push on 78) was still running when a newer push started run #49157700421",
+        "run #49157700421 (push on 78) was still running when a newer push started run #49159199957"
+      ],
+      "explanation": "5 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/android-unit-tests.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'test'",
+      "workflow": ".github/workflows/tests.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 15,
+      "cost_usd_estimate": 0.09,
+      "occurrences": 3,
+      "evidence": [
+        "3 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Run tests'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/tests.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'Build'",
+      "workflow": ".github/workflows/desktop-build.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 14,
+      "cost_usd_estimate": 0.44,
+      "occurrences": 3,
+      "evidence": [
+        "run #49156547851 (push on 78) was still running when a newer push started run #49156591062",
+        "run #49156591062 (push on 78) was still running when a newer push started run #49156872719",
+        "run #49159200049 (push on 78) was still running when a newer push started run #49159428112"
+      ],
+      "explanation": "3 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/desktop-build.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Dependabot'",
+      "workflow": "dynamic/dependabot/dependabot-updates",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 3,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Dependabot' failed and then passed without code changes; usually failing in step 'Run Dependabot'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in dynamic/dependabot/dependabot-updates, job 'Dependabot': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run Dependabot\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/javadoc-coverage.yml'",
+      "workflow": ".github/workflows/javadoc-coverage.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 0.1,
+      "cost_usd_estimate": 0.0,
+      "occurrences": 3,
+      "evidence": [
+        "3 executions of 1 setup/install step(s) took 0 min in total: actions/setup-java without `cache`"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/javadoc-coverage.yml\n- uses: actions/setup-java@v4\n  with:\n    distribution: <keep>\n    java-version: <keep>\n    cache: maven   # or gradle\n"
+    }
+  ]
+}

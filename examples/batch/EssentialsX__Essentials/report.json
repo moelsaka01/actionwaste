@@ -1,0 +1,71 @@
+{
+  "repo": "EssentialsX/Essentials",
+  "days": 30,
+  "generated": "2026-12-14T05:37:05+00:00",
+  "private_repo": false,
+  "runs_analysed": 95,
+  "total_billable_minutes": 168,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    },
+    "estimated": {
+      "minutes": 6,
+      "cost_usd_estimate": 0.04
+    }
+  },
+  "findings": [
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'Build Pull Request'",
+      "workflow": ".github/workflows/build-pr.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "run #49184971136 (pull_request on perf/command-tree-optimisation) was still running when a newer push started run #49185084748"
+      ],
+      "explanation": "1 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/build-pr.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/2.x' }}\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Build EssentialsX'",
+      "workflow": ".github/workflows/build-master.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "low",
+      "minutes_saved": 5,
+      "cost_usd_estimate": 0.03,
+      "occurrences": 1,
+      "evidence": [
+        "1 of 10 runs with known changed files touched only docs/media files, e.g. README.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs. The workflow mentions docs, so confidence is lowered.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/build-master.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Command and Permissions Data'",
+      "workflow": ".github/workflows/upload-plugin-data.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "low",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 of 10 runs with known changed files touched only docs/media files, e.g. README.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/upload-plugin-data.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    }
+  ]
+}

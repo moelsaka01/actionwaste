@@ -1,6 +1,6 @@
 # actionwaste report: vuejs/core
 
-Last 30 days, 202 completed runs analysed (431 billable minutes). Generated 2026-12-13.
+Last 30 days, 202 completed runs analysed (418 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -9,39 +9,40 @@ Last 30 days, 202 completed runs analysed (431 billable minutes). Generated 2026
 
 ## What you can save
 
-- **Observed waste:** 201 min (~$1.41 est.), 46.6% of analysed minutes
-- **Estimated further savings (assumption-based):** 6.3 min (~$0.04 est.)
+- **Observed waste:** 27 min (~$0.16 est.), 6.5% of analysed minutes
+- **Estimated further savings (assumption-based):** 11.7 min (~$0.07 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Duplicate push + pull_request runs in 'ci' | 198 | ~$1.39 | observed |
+| 1 | Duplicate push + pull_request runs in 'ci' | 24 | ~$0.14 | observed |
 | 2 | Flaky job 'release' | 3 | ~$0.02 | observed |
-| 3 | Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused | 2.5 | ~$0.01 | estimated, confidence low |
-| 4 | Cache 'chromium' is written but almost never reused | 1.4 | ~$0.01 | estimated, confidence low |
-| 5 | Cache 'node-cache-Windows-x64-pnpm' is written but almost never reused | 1.2 | ~$0.01 | estimated, confidence low |
-| 6 | Cache 'playwright' is written but almost never reused | 1.2 | ~$0.01 | estimated, confidence low |
+| 3 | Dependency setup without a cache in '.github/workflows/ci.yml' | 6.5 | ~$0.04 | estimated, confidence medium |
+| 4 | Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused | 1.9 | ~$0.01 | estimated, confidence low |
+| 5 | Cache 'chromium' is written but almost never reused | 1.5 | ~$0.01 | estimated, confidence low |
+| 6 | Cache 'node-cache-Windows-x64-pnpm' is written but almost never reused | 0.9 | ~$0.01 | estimated, confidence low |
+| 7 | Cache 'playwright' is written but almost never reused | 0.9 | ~$0.01 | estimated, confidence low |
 
 ## 1. Duplicate push + pull_request runs in 'ci'
 
-**Saves about 198 min (~$1.39 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
+**Saves about 24 min (~$0.14 est.)** over this window. Type: observed. Workflow: `.github/workflows/ci.yml`
 
 Paste this:
 
 ```yaml
-# replace the `on:` block in .github/workflows/ci.yml
-on:
-  push:
-    branches: [main]
-  pull_request:
+# in .github/workflows/ci.yml, on each duplicated job (continuous-release):
+jobs:
+  <job>:
+    # run on push for in-repo branches; on pull_request only for forks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
 ```
 
-26 commits were built twice, once for the branch push and once for the open pull request. Limit `push` to the default branch so branch pushes are only built through their PR.
+24 commits ran these jobs under both triggers: continuous-release. Other jobs in this workflow run only once (the workflow already guards them with `github.event_name` conditions), so dropping the `push` trigger would be wrong here. Add a condition to just the duplicated job(s). This may be intentional (for example a job that publishes a PR preview), so check what it does before applying.
 
 Evidence:
-- commit 93da09d on 'renovate/lint' ran as push (run #49105328066) and as pull_request
-- commit 559a525 on 'renovate/lint' ran as push (run #49064090426) and as pull_request
-- commit a511a9d on 'renovate/compiler' ran as push (run #49064075377) and as pull_request
-- commit 37009e7 on 'renovate/major-compiler' ran as push (run #48993761240) and as pull_request
+- commit fd1eab1 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49206334054 and again in pull_request run #49206438487
+- commit e424790 on 'edison1105/vapor-slot-props': continuous-release ran in push run #49205344466 and again in pull_request run #49206158799
+- commit fa03713 on 'edison1105/refactor-vapor-slot': continuous-release ran in push run #49189494717 and again in pull_request run #49189519255
+- commit 3d82b66 on 'edison1105/refactor-vapor-hydration': continuous-release ran in push run #49184201040 and again in pull_request run #49184302737
 
 ## 2. Flaky job 'release'
 
@@ -64,9 +65,30 @@ These failures were wasted runs: the same commit passed later. Retry the unstabl
 Evidence:
 - 1 commit(s) where 'release' failed and then passed without code changes; usually failing in step 'Build and publish'
 
-## 3. Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused
+## 3. Dependency setup without a cache in '.github/workflows/ci.yml'
 
-**Saves about 2.5 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: node-cache-Linux-x64-pnpm)`
+**Saves about 6.5 min (~$0.04 est.)** over this window. Type: estimated, confidence medium. Workflow: `.github/workflows/ci.yml`
+
+Paste this:
+
+```yaml
+# in .github/workflows/ci.yml
+- uses: actions/cache@v4
+  with:
+    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+    restore-keys: |
+      ${{ runner.os }}-deps-
+```
+
+Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.
+
+Evidence:
+- 51 executions of 1 setup/install step(s) took 9 min in total: `vpx pkg-pr-new publish --compact --pnpm ` with no dependency cache
+
+## 4. Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused
+
+**Saves about 1.9 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: node-cache-Linux-x64-pnpm)`
 
 Paste this:
 
@@ -82,11 +104,11 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 17 of 18 caches with this key prefix were never read after being saved
+- 13 of 14 caches with this key prefix were never read after being saved
 
-## 4. Cache 'chromium' is written but almost never reused
+## 5. Cache 'chromium' is written but almost never reused
 
-**Saves about 1.4 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: chromium)`
+**Saves about 1.5 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: chromium)`
 
 Paste this:
 
@@ -102,11 +124,11 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 9 of 12 caches with this key prefix were never read after being saved
+- 10 of 12 caches with this key prefix were never read after being saved
 
-## 5. Cache 'node-cache-Windows-x64-pnpm' is written but almost never reused
+## 6. Cache 'node-cache-Windows-x64-pnpm' is written but almost never reused
 
-**Saves about 1.2 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: node-cache-Windows-x64-pnpm)`
+**Saves about 0.9 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: node-cache-Windows-x64-pnpm)`
 
 Paste this:
 
@@ -122,11 +144,11 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 8 of 9 caches with this key prefix were never read after being saved
+- 6 of 7 caches with this key prefix were never read after being saved
 
-## 6. Cache 'playwright' is written but almost never reused
+## 7. Cache 'playwright' is written but almost never reused
 
-**Saves about 1.2 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: playwright)`
+**Saves about 0.9 min (~$0.01 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: playwright)`
 
 Paste this:
 
@@ -142,7 +164,7 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 8 of 9 caches with this key prefix were never read after being saved
+- 6 of 7 caches with this key prefix were never read after being saved
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

@@ -1,0 +1,39 @@
+{
+  "repo": "synnaxlabs/synnax",
+  "days": 30,
+  "generated": "2026-12-14T05:29:45+00:00",
+  "private_repo": false,
+  "runs_analysed": 93,
+  "total_billable_minutes": 75,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    },
+    "estimated": {
+      "minutes": 74.0,
+      "cost_usd_estimate": 0.44
+    }
+  },
+  "findings": [
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'buildkit-blob-1-sha256:' is written but almost never reused",
+      "workflow": "(cache key: buildkit-blob-1-sha256:)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 74.0,
+      "cost_usd_estimate": 0.44,
+      "occurrences": 74,
+      "evidence": [
+        "74 of 74 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-buildkit-blob-1-sha256:-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-buildkit-blob-1-sha256:-\n"
+    }
+  ]
+}

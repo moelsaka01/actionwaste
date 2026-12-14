@@ -1,0 +1,49 @@
+{
+  "repo": "pantheongpu/pantheonsim",
+  "days": 30,
+  "generated": "2026-12-14T06:09:51+00:00",
+  "private_repo": false,
+  "runs_analysed": 91,
+  "total_billable_minutes": 14528,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [
+    "Skipped run 49153398064: jobs unavailable (None).",
+    "Skipped run 49153337625: jobs unavailable (None).",
+    "Skipped run 49152250688: jobs unavailable (None).",
+    "Skipped run 49151904813: jobs unavailable (None).",
+    "Skipped run 49150205615: jobs unavailable (None).",
+    "Skipped run 49147327223: jobs unavailable (None).",
+    "Skipped run 49145453563: jobs unavailable (None).",
+    "Skipped run 49143270607: jobs unavailable (None).",
+    "Skipped run 49134672846: jobs unavailable (None)."
+  ],
+  "totals": {
+    "observed": {
+      "minutes": 3,
+      "cost_usd_estimate": 0.02
+    },
+    "estimated": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'hip-tests runtime on amd/mi300x'",
+      "workflow": ".github/workflows/external-suites.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 3,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'hip-tests runtime on amd/mi300x' failed and then passed without code changes; usually failing in step 'Run against the baseline'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/external-suites.yml, job 'hip-tests runtime on amd/mi300x': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run against the baseline\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    }
+  ]
+}

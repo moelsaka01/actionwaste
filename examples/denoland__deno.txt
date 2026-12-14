@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,10 +11,10 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\denoland__deno\report.md and examples\denoland__deno\report.json
-actionwaste: denoland/deno  (last 30 days, 140 runs, 46,575 billable min)
+actionwaste: denoland/deno  (last 30 days, 139 runs, 46,012 billable min)
 
 Observed waste :      253 min  ~$6.59 (estimate)
-Est. potential :     78.9 min  ~$1.35 (estimate, assumption-based)
+Est. potential :     77.6 min  ~$1.33 (estimate, assumption-based)
 
 1. Flaky job 'test specs'  [observed]
    saves ~92 min (~$3.44 est.)  in .github/workflows/ci.generated.yml
@@ -65,8 +65,8 @@ Est. potential :     78.9 min  ~$1.35 (estimate, assumption-based)
          command: <the command from the original step>
 
 5. Dependency setup without a cache in '.github/workflows/npm_publish.generated.yml'  [estimated, confidence medium]
-   saves ~78.6 min (~$1.34 est.)  in .github/workflows/npm_publish.generated.yml
-   1961 executions of 4 setup/install step(s) took 112 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache
+   saves ~77.3 min (~$1.32 est.)  in .github/workflows/npm_publish.generated.yml
+   1930 executions of 4 setup/install step(s) took 110 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache
    fix:
      # in .github/workflows/npm_publish.generated.yml
      - uses: actions/setup-node@v4

@@ -1,0 +1,58 @@
+{
+  "repo": "errhythm/ccswap",
+  "days": 30,
+  "generated": "2026-12-14T05:24:21+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 1589,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 30,
+      "cost_usd_estimate": 0.65
+    },
+    "estimated": {
+      "minutes": 0.1,
+      "cost_usd_estimate": 0.0
+    }
+  },
+  "findings": [
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 30,
+      "cost_usd_estimate": 0.65,
+      "occurrences": 7,
+      "evidence": [
+        "run #48944014904 (pull_request on feature/codex-workload-models) was still running when a newer push started run #48944362878",
+        "run #48943368093 (pull_request on feature/codex-launch-benchmark) was still running when a newer push started run #48943824256",
+        "run #47661865834 (pull_request on feat/agy-run-and-refresh-merge) was still running when a newer push started run #47661919409",
+        "run #47879085128 (pull_request on feat/agy-run-and-refresh-merge) was still running when a newer push started run #47880196255"
+      ],
+      "explanation": "7 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/ci.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/publish.yml'",
+      "workflow": ".github/workflows/publish.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 0.1,
+      "cost_usd_estimate": 0.0,
+      "occurrences": 5,
+      "evidence": [
+        "5 executions of 2 setup/install step(s) took 0 min in total: actions/setup-python without `cache`; `pip install build` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/publish.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    }
+  ]
+}

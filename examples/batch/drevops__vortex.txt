@@ -1,0 +1,112 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\drevops__vortex\report.md and examples\batch\drevops__vortex\report.json
+actionwaste: drevops/vortex  (last 30 days, 100 runs, 1,192 billable min)
+
+Observed waste :        3 min  ~$0.02 (estimate)
+Est. potential :    495.1 min  ~$3.17 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'Label merge conflicts'  [observed]
+   saves ~3 min (~$0.02 est.)  in .github/workflows/label-merge-conflict.yml
+   commit 805d833 on 'feature/3391-deploy-on-label': Label merge conflicts ran in push run #49224300341 and again in pull_request run #49224307116
+   fix:
+     # replace the `on:` block in .github/workflows/label-merge-conflict.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+2. Dependency setup without a cache in '.github/workflows/vortex-test-docs.yml'  [estimated, confidence medium]
+   saves ~441.2 min (~$2.83 est.)  in .github/workflows/vortex-test-docs.yml
+   339 executions of 7 setup/install step(s) took 630 min in total: actions/setup-node without `cache`; `yarn run update-variables` with no dependency cache; `yarn install --frozen-lockfile` with no dependency cache; `yarn run lint` with no dependency cache; `yarn run test:coverage` with no dependency cache; `yarn run spellcheck` with no dependency cache; `yarn run lint-prose` with no dependency cache
+   fix:
+     # in .github/workflows/vortex-test-docs.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+3. Dependency setup without a cache in '.github/workflows/vortex-deploy-docs.yml'  [estimated, confidence medium]
+   saves ~20.8 min (~$0.13 est.)  in .github/workflows/vortex-deploy-docs.yml
+   189 executions of 3 setup/install step(s) took 30 min in total: actions/setup-node without `cache`; `yarn install --frozen-lockfile` with no dependency cache; `yarn run update-variables` with no dependency cache
+   fix:
+     # in .github/workflows/vortex-deploy-docs.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+4. Dependency setup without a cache in '.github/workflows/vortex-test-common.yml'  [estimated, confidence medium]
+   saves ~15.5 min (~$0.10 est.)  in .github/workflows/vortex-test-common.yml
+   181 executions of 2 setup/install step(s) took 22 min in total: actions/setup-node without `cache`; `yarn install --frozen-lockfile` with no dependency cache; `composer install` with no dependency cache
+   fix:
+     # in .github/workflows/vortex-test-common.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+5. Dependency setup without a cache in '.github/workflows/vortex-test-installer.yml'  [estimated, confidence medium]
+   saves ~15.5 min (~$0.10 est.)  in .github/workflows/vortex-test-installer.yml
+   181 executions of 2 setup/install step(s) took 22 min in total: actions/setup-node without `cache`; `composer install` with no dependency cache
+   fix:
+     # in .github/workflows/vortex-test-installer.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+6. Dependency setup without a cache in '.github/workflows/vortex-test-windows.yml'  [estimated, confidence medium]
+   saves ~1.1 min (~$0.01 est.)  in .github/workflows/vortex-test-windows.yml
+   7 executions of 1 setup/install step(s) took 2 min in total: `composer install` with no dependency cache
+   fix:
+     # in .github/workflows/vortex-test-windows.yml
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+7. Runs on changes that can't affect 'Label merge conflicts'  [estimated, HEURISTIC, confidence low]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/label-merge-conflict.yml
+   1 of 9 runs with known changed files touched only docs/media files, e.g. .vortex/docs/content/development/variables.mdx
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/label-merge-conflict.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.mdx'
+       pull_request:
+         paths-ignore:
+           - '**.mdx'
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

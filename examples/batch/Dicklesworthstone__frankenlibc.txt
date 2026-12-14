@@ -1,0 +1,69 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\Dicklesworthstone__frankenlibc\report.md and examples\batch\Dicklesworthstone__frankenlibc\report.json
+actionwaste: Dicklesworthstone/frankenlibc  (last 30 days, 100 runs, 839 billable min)
+
+Observed waste :       14 min  ~$0.08 (estimate)
+Est. potential :     11.6 min  ~$0.07 (estimate, assumption-based)
+
+1. Flaky job 'execute'  [observed]
+   saves ~7 min (~$0.04 est.)  in .github/workflows/native-global-scope.yml
+   1 commit(s) where 'execute' failed and then passed without code changes; usually failing in step 'Compile all focused contracts without hiding later targets'
+   fix:
+     # in .github/workflows/native-global-scope.yml, job 'execute': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Compile all focused contracts without hiding later targets
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'execute'  [observed]
+   saves ~4 min (~$0.02 est.)  in .github/workflows/native-size-relocations.yml
+   1 commit(s) where 'execute' failed and then passed without code changes; usually failing in step 'Compile the native loader contract'
+   fix:
+     # in .github/workflows/native-size-relocations.yml, job 'execute': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Compile the native loader contract
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Flaky job 'stdio-regressions'  [observed]
+   saves ~3 min (~$0.02 est.)  in .github/workflows/stdio-file-layout.yml
+   1 commit(s) where 'stdio-regressions' failed and then passed without code changes; usually failing in step 'Recover from line-input allocation failure under real memory pressure'
+   fix:
+     # in .github/workflows/stdio-file-layout.yml, job 'stdio-regressions': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Recover from line-input allocation failure under real memory pressure
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Dependency setup without a cache in '.github/workflows/legacy-host-dns.yml'  [estimated, confidence medium]
+   saves ~9.6 min (~$0.06 est.)  in .github/workflows/legacy-host-dns.yml
+   7 executions of 1 setup/install step(s) took 14 min in total: `cargo build --release -p frankenlibc-abi` with no dependency cache
+   fix:
+     # in .github/workflows/legacy-host-dns.yml
+     - uses: Swatinem/rust-cache@v2
+
+5. Runs on changes that can't affect 'FrankenLibC CI'  [estimated, HEURISTIC, confidence low]
+   saves ~2 min (~$0.01 est.)  in .github/workflows/ci.yml
+   1 of 25 runs with known changed files touched only docs/media files, e.g. README.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/ci.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

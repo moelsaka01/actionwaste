@@ -1,0 +1,77 @@
+{
+  "repo": "k4z3x0r/kazexor-patches",
+  "days": 30,
+  "generated": "2026-12-14T05:39:10+00:00",
+  "private_repo": false,
+  "runs_analysed": 85,
+  "total_billable_minutes": 422,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 63,
+      "cost_usd_estimate": 0.38
+    },
+    "estimated": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    }
+  },
+  "findings": [
+    {
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'CodeQL'",
+      "workflow": ".github/workflows/codeql.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 31,
+      "cost_usd_estimate": 0.19,
+      "occurrences": 6,
+      "evidence": [
+        "commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693",
+        "commit 3d092d0 on 'dev': Analyze ran in push run #49216876468 and again in pull_request run #49216883018",
+        "commit cbfb789 on 'dev': Analyze ran in push run #49214642182 and again in pull_request run #49214646766",
+        "commit dd568c1 on 'dev': Analyze ran in push run #49210659144 and again in pull_request run #49210665082"
+      ],
+      "explanation": "6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/codeql.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
+    },
+    {
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 27,
+      "cost_usd_estimate": 0.16,
+      "occurrences": 6,
+      "evidence": [
+        "commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623",
+        "commit 3d092d0 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49216876527 and again in pull_request run #49216883055",
+        "commit cbfb789 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49214642290 and again in pull_request run #49214646599",
+        "commit dd568c1 on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49210659143 and again in pull_request run #49210665070"
+      ],
+      "explanation": "6 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/ci.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Release'",
+      "workflow": ".github/workflows/release.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 5,
+      "cost_usd_estimate": 0.03,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Release' failed and then passed without code changes; usually failing in step 'Release'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/release.yml, job 'Release': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Release\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    }
+  ]
+}

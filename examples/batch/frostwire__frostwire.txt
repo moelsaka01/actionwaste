@@ -1,0 +1,75 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\frostwire__frostwire\report.md and examples\batch\frostwire__frostwire\report.json
+actionwaste: frostwire/frostwire  (last 30 days, 99 runs, 1,799 billable min)
+
+Observed waste :      150 min  ~$1.25 (estimate)
+Est. potential :      0.1 min  ~$0.00 (estimate, assumption-based)
+
+1. Superseded runs in 'desktop tests'  [observed]
+   saves ~66 min (~$0.40 est.)  in .github/workflows/tests.yml
+   run #49156547772 (push on 78) was still running when a newer push started run #49156590995
+   fix:
+     # add at the top level of .github/workflows/tests.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+2. Superseded runs in 'android unit tests'  [observed]
+   saves ~53 min (~$0.32 est.)  in .github/workflows/android-unit-tests.yml
+   run #49156547913 (push on 78) was still running when a newer push started run #49156591014
+   fix:
+     # add at the top level of .github/workflows/android-unit-tests.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+3. Flaky job 'test'  [observed]
+   saves ~15 min (~$0.09 est.)  in .github/workflows/tests.yml
+   3 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Run tests'
+   fix:
+     # in .github/workflows/tests.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run tests
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Superseded runs in 'Build'  [observed]
+   saves ~14 min (~$0.44 est.)  in .github/workflows/desktop-build.yml
+   run #49156547851 (push on 78) was still running when a newer push started run #49156591062
+   fix:
+     # add at the top level of .github/workflows/desktop-build.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+5. Flaky job 'Dependabot'  [observed]
+   saves ~3 min (~$0.02 est.)  in dynamic/dependabot/dependabot-updates
+   1 commit(s) where 'Dependabot' failed and then passed without code changes; usually failing in step 'Run Dependabot'
+   fix:
+     # in dynamic/dependabot/dependabot-updates, job 'Dependabot': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run Dependabot
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+6. Dependency setup without a cache in '.github/workflows/javadoc-coverage.yml'  [estimated, confidence medium]
+   saves ~0.1 min (~$0.00 est.)  in .github/workflows/javadoc-coverage.yml
+   3 executions of 1 setup/install step(s) took 0 min in total: actions/setup-java without `cache`
+   fix:
+     # in .github/workflows/javadoc-coverage.yml
+     - uses: actions/setup-java@v4
+       with:
+         distribution: <keep>
+         java-version: <keep>
+         cache: maven   # or gradle
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

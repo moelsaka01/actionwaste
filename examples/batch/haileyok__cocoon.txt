@@ -1,0 +1,23 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\haileyok__cocoon\report.md and examples\batch\haileyok__cocoon\report.json
+actionwaste: haileyok/cocoon  (last 30 days, 98 runs, 484 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :     56.6 min  ~$0.31 (estimate, assumption-based)
+
+1. Slow step 'Build and push Docker image' in job 'build-and-push-image'  [estimated, confidence low]
+   saves ~56.6 min (~$0.31 est.)  in .github/workflows/docker-image.yml
+   median 1.7 min, 113 min total over 68 runs
+   fix:
+     # .github/workflows/docker-image.yml, job 'build-and-push-image'
+     # in the docker/build-push-action step
+       with:
+         cache-from: type=gha
+         cache-to: type=gha,mode=max
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

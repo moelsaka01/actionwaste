@@ -23,6 +23,7 @@ class Finding:
     sku_minutes: dict = field(default_factory=dict) # sku -> minutes saved (for cost)
     evidence: list = field(default_factory=list)
     count: int = 0
+    meta: dict = field(default_factory=dict)
 
     @property
     def minutes(self) -> float:
@@ -139,41 +140,75 @@ def flaky_jobs(data: Data, ctx: Context):
 
 
 # -------------------------------------------------------- duplicate triggers
+def _ran(run):
+    """job base name -> job with the most minutes, for jobs that actually executed (not skipped)."""
+    out = {}
+    for j in run.jobs:
+        if j.minutes and (j.base_name not in out or j.minutes > out[j.base_name].minutes):
+            out[j.base_name] = j
+    return out
+
+
 def duplicate_triggers(data: Data, ctx: Context):
-    """Same workflow + commit run for both push and pull_request."""
+    """Jobs that ran for the same commit under both push and pull_request.
+
+    Only jobs that really executed in both runs count (skipped jobs cost nothing), and the cheaper
+    copy is the waste. Workflows that already skip one side with an `if:` are handled correctly.
+    """
     by = defaultdict(lambda: defaultdict(list))
     for r in data.runs:
         if r.event in ("push", "pull_request"):
             by[(r.path, r.sha)][r.event].append(r)
     per = {}
     for (path, sha), ev in by.items():
-        if "push" in ev and "pull_request" in ev:
-            pushes = [r for r in ev["push"] if r.branch != data.default_branch]
-            for r in pushes:
+        for push in ev.get("push", []):
+            if push.branch == data.default_branch:
+                continue
+            for pr in ev.get("pull_request", []):
+                a, b = _ran(push), _ran(pr)
+                dup = set(a) & set(b)
+                if not dup:
+                    continue
                 f = per.get(path)
                 if f is None:
                     f = per[path] = Finding(kind="duplicate", workflow=path,
-                                            title=f"Duplicate push + pull_request runs in '{r.name or path}'",
+                                            title=f"Duplicate push + pull_request runs in '{push.name or path}'",
                                             fix_yaml="", explanation="")
-                for j in r.jobs:
-                    f.add(("job", j.id), j.minutes, j.sku)
+                    f.meta = {"dup_jobs": defaultdict(int), "push_only": set(), "all_push": set()}
+                for name in dup:
+                    cheaper = a[name] if a[name].minutes <= b[name].minutes else b[name]
+                    f.add(("job", cheaper.id), cheaper.minutes, cheaper.sku)
+                    f.meta["dup_jobs"][name] += 1
+                f.meta["all_push"] |= set(a)
                 f.count += 1
                 if len(f.evidence) < 4:
-                    f.evidence.append(f"commit {sha[:7]} on '{r.branch}' ran as push (run #{r.id}) and as pull_request")
+                    f.evidence.append(f"commit {sha[:7]} on '{push.branch}': {', '.join(sorted(dup))[:90]} ran in push run #{push.id} "
+                                      f"and again in pull_request run #{pr.id}")
     out = []
     for path, f in per.items():
-        text = ctx.workflow_text(path)
-        if text and "push" in y.triggers(text) and re.search(r"^\s+branches\s*:", y.on_section(text), flags=re.M):
-            pass  # a branches filter exists; the data may still show overlap, keep the finding
         if f.minutes <= 0:
             continue
-        f.explanation = (f"{f.count} commits were built twice, once for the branch push and once for the open pull request. "
-                         "Limit `push` to the default branch so branch pushes are only built through their PR.")
-        f.fix_yaml = ("# replace the `on:` block in " + path + "\n"
-                      "on:\n"
-                      "  push:\n"
-                      f"    branches: [{data.default_branch}]\n"
-                      "  pull_request:\n")
+        dup_jobs = sorted(f.meta["dup_jobs"])
+        everything_dup = f.meta["all_push"] <= set(dup_jobs)
+        text = ctx.workflow_text(path) or ""
+        if everything_dup:
+            f.explanation = (f"{f.count} commits ran the same jobs twice, once for the branch push and once for its pull request. "
+                             "Limit `push` to the default branch so branch pushes are built only through their PR. "
+                             "Check first that nothing relies on branch-push runs (for example branches without PRs).")
+            f.fix_yaml = ("# replace the `on:` block in " + path + "\n"
+                          "on:\n  push:\n    branches: [" + data.default_branch + "]\n  pull_request:\n")
+        else:
+            f.confidence = "medium"
+            already = "github.event_name" in text
+            f.explanation = (f"{f.count} commits ran these jobs under both triggers: {', '.join(dup_jobs)}. Other jobs in this workflow "
+                             "run only once"
+                             + (" (the workflow already guards them with `github.event_name` conditions)" if already else "")
+                             + ", so dropping the `push` trigger would be wrong here. Add a condition to just the duplicated job(s). "
+                             "This may be intentional (for example a job that publishes a PR preview), so check what it does before applying.")
+            f.fix_yaml = ("# in " + path + ", on each duplicated job (" + ", ".join(dup_jobs) + "):\n"
+                          "jobs:\n  <job>:\n"
+                          "    # run on push for in-repo branches; on pull_request only for forks\n"
+                          "    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository\n")
         out.append(f)
     return out
 

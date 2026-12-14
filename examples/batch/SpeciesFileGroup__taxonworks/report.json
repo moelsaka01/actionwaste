@@ -1,0 +1,97 @@
+{
+  "repo": "SpeciesFileGroup/taxonworks",
+  "days": 30,
+  "generated": "2026-12-14T06:08:09+00:00",
+  "private_repo": false,
+  "runs_analysed": 92,
+  "total_billable_minutes": 2908,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [
+    "Skipped run 47608737439: jobs unavailable (None).",
+    "Skipped run 47600232692: jobs unavailable (None).",
+    "Skipped run 47493598868: jobs unavailable (None).",
+    "Skipped run 47481090407: jobs unavailable (None).",
+    "Skipped run 47446325327: jobs unavailable (None).",
+    "Skipped run 47446325210: jobs unavailable (None).",
+    "Skipped run 47446229278: jobs unavailable (None).",
+    "Skipped run 47446208948: jobs unavailable (None).",
+    "Cache list unavailable (None); cache-churn check skipped."
+  ],
+  "totals": {
+    "observed": {
+      "minutes": 45,
+      "cost_usd_estimate": 0.27
+    },
+    "estimated": {
+      "minutes": 257.2,
+      "cost_usd_estimate": 1.54
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'deliver'",
+      "workflow": ".github/workflows/deliver.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 26,
+      "cost_usd_estimate": 0.16,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'deliver' failed and then passed without code changes; usually failing in step 'Login to DockerHub'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/deliver.yml, job 'deliver': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Login to DockerHub\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'build'",
+      "workflow": ".github/workflows/build.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 19,
+      "cost_usd_estimate": 0.11,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'build' failed and then passed without code changes; usually failing in step 'Run tests'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/build.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run tests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'build'",
+      "workflow": ".github/workflows/build.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "medium",
+      "minutes_saved": 218,
+      "cost_usd_estimate": 1.31,
+      "occurrences": 3,
+      "evidence": [
+        "3 of 23 runs with known changed files touched only docs/media files, e.g. CHANGELOG.md, CLAUDE.md, spec/ARCHITECTURE.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/build.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    },
+    {
+      "kind": "slow-step",
+      "title": "Slow step 'Build the Docker image' in job 'deliver'",
+      "workflow": ".github/workflows/deliver.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 39.2,
+      "cost_usd_estimate": 0.24,
+      "occurrences": 34,
+      "evidence": [
+        "median 2.1 min, 78 min total over 34 runs"
+      ],
+      "explanation": "Docker builds can reuse layers through the GitHub cache backend (assumed ~50% faster on warm cache).",
+      "fix_yaml": "# .github/workflows/deliver.yml, job 'deliver'\n# in the docker/build-push-action step\n  with:\n    cache-from: type=gha\n    cache-to: type=gha,mode=max\n"
+    }
+  ]
+}

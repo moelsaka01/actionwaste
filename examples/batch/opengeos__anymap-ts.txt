@@ -1,0 +1,115 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\opengeos__anymap-ts\report.md and examples\batch\opengeos__anymap-ts\report.json
+actionwaste: opengeos/anymap-ts  (last 30 days, 100 runs, 505 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :    175.6 min  ~$3.62 (estimate, assumption-based)
+
+1. Dependency setup without a cache in '.github/workflows/ubuntu.yml'  [estimated, confidence medium]
+   saves ~39.1 min (~$0.86 est.)  in .github/workflows/ubuntu.yml
+   297 executions of 4 setup/install step(s) took 56 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`; `uv pip install pytest pytest-cov nbmake ` with no dependency cache
+   fix:
+     # in .github/workflows/ubuntu.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+2. Dependency setup without a cache in '.github/workflows/e2e.yml'  [estimated, confidence medium]
+   saves ~38.5 min (~$0.86 est.)  in .github/workflows/e2e.yml
+   248 executions of 3 setup/install step(s) took 55 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`
+   fix:
+     # in .github/workflows/e2e.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+3. Dependency setup without a cache in '.github/workflows/macos.yml'  [estimated, confidence medium]
+   saves ~38.5 min (~$0.86 est.)  in .github/workflows/macos.yml
+   248 executions of 3 setup/install step(s) took 55 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`
+   fix:
+     # in .github/workflows/macos.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+4. Dependency setup without a cache in '.github/workflows/windows.yml'  [estimated, confidence medium]
+   saves ~38.5 min (~$0.86 est.)  in .github/workflows/windows.yml
+   248 executions of 3 setup/install step(s) took 55 min in total: actions/setup-node without `cache`; `npm install --legacy-peer-deps` with no dependency cache; astral-sh/setup-uv without `enable-cache`
+   fix:
+     # in .github/workflows/windows.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+5. Dependency setup without a cache in '.github/workflows/docs-build.yml'  [estimated, confidence medium]
+   saves ~10.5 min (~$0.09 est.)  in .github/workflows/docs-build.yml
+   202 executions of 3 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm install --no-package-lock --legacy-p` with no dependency cache; astral-sh/setup-uv without `enable-cache`
+   fix:
+     # in .github/workflows/docs-build.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+6. Dependency setup without a cache in '.github/workflows/docs.yml'  [estimated, confidence medium]
+   saves ~10.5 min (~$0.09 est.)  in .github/workflows/docs.yml
+   203 executions of 4 setup/install step(s) took 15 min in total: actions/setup-node without `cache`; `npm install --no-package-lock --legacy-p` with no dependency cache; astral-sh/setup-uv without `enable-cache`; `uv pip install pytest` with no dependency cache
+   fix:
+     # in .github/workflows/docs.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: astral-sh/setup-uv@v5
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

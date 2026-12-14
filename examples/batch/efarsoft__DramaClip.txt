@@ -1,0 +1,66 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\efarsoft__DramaClip\report.md and examples\batch\efarsoft__DramaClip\report.json
+actionwaste: efarsoft/DramaClip  (last 30 days, 100 runs, 11,195 billable min)
+
+Observed waste :       16 min  ~$0.14 (estimate)
+Est. potential :       61 min  ~$0.49 (estimate, assumption-based)
+
+1. Flaky job '发布前完整 CI 门禁 / desktop + protocol（lint / typecheck / test）'  [observed]
+   saves ~6 min (~$0.06 est.)  in .github/workflows/release.yml
+   1 commit(s) where '发布前完整 CI 门禁 / desktop + protocol（lint / typecheck / test）' failed and then passed without code changes; usually failing in step 'Run npm run test'
+   fix:
+     # in .github/workflows/release.yml, job '发布前完整 CI 门禁 / desktop + protocol（lint / typecheck / test）': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run npm run test
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'service（ruff / mypy / pytest）'  [observed]
+   saves ~6 min (~$0.04 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'service（ruff / mypy / pytest）' failed and then passed without code changes; usually failing in step 'Run python -m pytest --maxfail=25'
+   fix:
+     # in .github/workflows/ci.yml, job 'service（ruff / mypy / pytest）': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run python -m pytest --maxfail=25
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Flaky job 'desktop + protocol（lint / typecheck / test）'  [observed]
+   saves ~4 min (~$0.04 est.)  in .github/workflows/ci.yml
+   1 commit(s) where 'desktop + protocol（lint / typecheck / test）' failed and then passed without code changes; usually failing in step 'Run npm run test'
+   fix:
+     # in .github/workflows/ci.yml, job 'desktop + protocol（lint / typecheck / test）': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run npm run test
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+4. Runs on changes that can't affect 'CI'  [estimated, HEURISTIC, confidence high]
+   saves ~61 min (~$0.49 est.)  in .github/workflows/ci.yml
+   5 of 59 runs with known changed files touched only docs/media files, e.g. README.md, desktop/src/assets/images/wechat-group.jpg, docs/images/wechat-group.png, docs/research/2026-12-09-r5-2b-emotion-curve.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/ci.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.jpg'
+           - '**.md'
+           - 'docs/**'
+       pull_request:
+         paths-ignore:
+           - '**.jpg'
+           - '**.md'
+           - 'docs/**'
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

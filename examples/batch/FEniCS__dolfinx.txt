@@ -1,0 +1,45 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\FEniCS__dolfinx\report.md and examples\batch\FEniCS__dolfinx\report.json
+actionwaste: FEniCS/dolfinx  (last 30 days, 100 runs, 3,754 billable min)
+
+Observed waste :        0 min  ~$0.00 (estimate)
+Est. potential :    186.7 min  ~$1.18 (estimate, assumption-based)
+
+1. Dependency setup without a cache in '.github/workflows/ccpp.yml'  [estimated, confidence medium]
+   saves ~178.7 min (~$1.11 est.)  in .github/workflows/ccpp.yml
+   372 executions of 10 setup/install step(s) took 255 min in total: actions/setup-python without `cache`; `pip install --group python/pyproject.tom` with no dependency cache; `pip install --group pyproject.toml:build` with no dependency cache; `pip install git+https://github.com/${{ e` with no dependency cache; `pip install --no-build-isolation ./basix` with no dependency cache; `pip install --no-build-isolation git+htt` with no dependency cache; `pip install pytest-xdist` with no dependency cache; `npm install --ignore-scripts --no-save -` with no dependency cache
+   fix:
+     # in .github/workflows/ccpp.yml
+     - uses: actions/setup-python@v5
+       with:
+         python-version: <keep your version>
+         cache: pip   # or pipenv / poetry
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+2. Dependency setup without a cache in '.github/workflows/windows.yml'  [estimated, confidence medium]
+   saves ~8.0 min (~$0.07 est.)  in .github/workflows/windows.yml
+   142 executions of 6 setup/install step(s) took 11 min in total: actions/setup-python without `cache`; `pip install .` with no dependency cache; `python -m pip install scikit-build-core[` with no dependency cache; `pip install --group pyproject.toml:build` with no dependency cache; `pip install gmsh networkx matplotlib sci` with no dependency cache
+   fix:
+     # in .github/workflows/windows.yml
+     - uses: actions/setup-python@v5
+       with:
+         python-version: <keep your version>
+         cache: pip   # or pipenv / poetry
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

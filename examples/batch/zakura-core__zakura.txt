@@ -1,0 +1,145 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\zakura-core__zakura\report.md and examples\batch\zakura-core__zakura\report.json
+actionwaste: zakura-core/zakura  (last 30 days, 86 runs, 439 billable min)
+
+Observed waste :       47 min  ~$0.28 (estimate)
+Est. potential :     23.6 min  ~$0.13 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'Lint'  [observed]
+   saves ~25 min (~$0.15 est.)  in .github/workflows/lint.yml
+   commit da225f9 on 'release/testnet-checkpoint-update': MSRV, fast lints, header conformance, lint success, rust checks, supply chain ran in push run #49218607668 and again in pull_request run #49218613046
+   fix:
+     # replace the `on:` block in .github/workflows/lint.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+2. Duplicate push + pull_request runs in 'Test Crate Build'  [observed]
+   saves ~8 min (~$0.05 est.)  in .github/workflows/test-crates.yml
+   commit da225f9 on 'release/testnet-checkpoint-update': Build crates, test crate build success ran in push run #49218607754 and again in pull_request run #49218613117
+   fix:
+     # replace the `on:` block in .github/workflows/test-crates.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+3. Duplicate push + pull_request runs in 'Test Docker Config'  [observed]
+   saves ~8 min (~$0.05 est.)  in .github/workflows/test-docker.yml
+   commit 014f909 on 'release/v1.10.0': Test Docker Config Success, Test Runtime Docker Image ran in push run #49218541652 and again in pull_request run #49218565870
+   fix:
+     # replace the `on:` block in .github/workflows/test-docker.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+4. Duplicate push + pull_request runs in 'Zakura E2E'  [observed]
+   saves ~4 min (~$0.02 est.)  in .github/workflows/zakura-e2e.yml
+   commit da225f9 on 'release/testnet-checkpoint-update': detect zakura-relevant changes, zakura e2e success ran in push run #49218607807 and again in pull_request run #49218613108
+   fix:
+     # in .github/workflows/zakura-e2e.yml, on each duplicated job (detect zakura-relevant changes, zakura e2e success):
+     jobs:
+       <job>:
+         # run on push for in-repo branches; on pull_request only for forks
+         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+5. Duplicate push + pull_request runs in 'Changelog fragments'  [observed]
+   saves ~2 min (~$0.01 est.)  in .github/workflows/changelog.yml
+   commit da225f9 on 'release/testnet-checkpoint-update': changelog fragment ran in push run #49218607790 and again in pull_request run #49218613166
+   fix:
+     # replace the `on:` block in .github/workflows/changelog.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+6. Runs on changes that can't affect 'Zakura E2E'  [estimated, HEURISTIC, confidence low]
+   saves ~12 min (~$0.07 est.)  in .github/workflows/zakura-e2e.yml
+   2 of 4 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/zakura-e2e.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.txt'
+       pull_request:
+         paths-ignore:
+           - '**.txt'
+
+7. Dependency setup without a cache in '.github/workflows/tests-unit.yml'  [estimated, confidence medium]
+   saves ~6.2 min (~$0.04 est.)  in .github/workflows/tests-unit.yml
+   6 executions of 4 setup/install step(s) took 9 min in total: `cargo test --locked -p zakura-chain reis` with no dependency cache; `cargo test --locked -p zakura-consensus ` with no dependency cache; `cargo test --locked -p zakura-state --fe` with no dependency cache; `cargo test --locked --profile planted -p` with no dependency cache
+   fix:
+     # in .github/workflows/tests-unit.yml
+     - uses: Swatinem/rust-cache@v2
+
+8. Runs on changes that can't affect 'Changelog fragments'  [estimated, HEURISTIC, confidence medium]
+   saves ~2 min (~$0.01 est.)  in .github/workflows/changelog.yml
+   2 of 5 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/changelog.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.txt'
+       pull_request:
+         paths-ignore:
+           - '**.txt'
+
+9. Dependency setup without a cache in '.github/workflows/update-testnet-checkpoints.yml'  [estimated, confidence medium]
+   saves ~1.2 min (~$0.00 est.)  in .github/workflows/update-testnet-checkpoints.yml
+   1 executions of 1 setup/install step(s) took 2 min in total: `cargo build --release --locked -p zakura` with no dependency cache
+   fix:
+     # in .github/workflows/update-testnet-checkpoints.yml
+     - uses: Swatinem/rust-cache@v2
+
+10. Runs on changes that can't affect 'Fuzz campaign check'  [estimated, HEURISTIC, confidence low]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/fuzz-campaign-check.yml
+   1 of 3 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/fuzz-campaign-check.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.txt'
+       pull_request:
+         paths-ignore:
+           - '**.txt'
+
+11. Runs on changes that can't affect 'History growth'  [estimated, HEURISTIC, confidence low]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/history-growth.yml
+   1 of 1 runs with known changed files touched only docs/media files, e.g. crates/zakura-chain/src/parameters/checkpoint/test-checkpoints.txt
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/history-growth.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.txt'
+       pull_request:
+         paths-ignore:
+           - '**.txt'
+
+12. Dependency setup without a cache in '.github/workflows/docs-check.yml'  [estimated, confidence medium]
+   saves ~0.2 min (~$0.00 est.)  in .github/workflows/docs-check.yml
+   8 executions of 2 setup/install step(s) took 0 min in total: actions/setup-node without `cache`; `npm install -g markdownlint-cli` with no dependency cache
+   fix:
+     # in .github/workflows/docs-check.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

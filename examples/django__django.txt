@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,14 +11,14 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\django__django\report.md and examples\django__django\report.json
-actionwaste: django/django  (last 30 days, 248 runs, 562 billable min)
+actionwaste: django/django  (last 30 days, 250 runs, 516 billable min)
 
-Observed waste :        2 min  ~$0.01 (estimate)
-Est. potential :     11.4 min  ~$0.08 (estimate, assumption-based)
+Observed waste :        7 min  ~$0.04 (estimate)
+Est. potential :      9.6 min  ~$0.07 (estimate, assumption-based)
 
 1. Flaky job 'Run Quality Checks on a PR'  [observed]
-   saves ~2 min (~$0.01 est.)  in .github/workflows/check_pr_quality.yml
-   2 commit(s) where 'Run Quality Checks on a PR' failed and then passed without code changes; usually failing in step 'Run PR quality checks'
+   saves ~7 min (~$0.04 est.)  in .github/workflows/check_pr_quality.yml
+   3 commit(s) where 'Run Quality Checks on a PR' failed and then passed without code changes; usually failing in step 'Run PR quality checks'
    fix:
      # in .github/workflows/check_pr_quality.yml, job 'Run Quality Checks on a PR': wrap the unstable step (stop-gap, then fix the root cause)
      - name: Run PR quality checks
@@ -29,8 +29,8 @@ Est. potential :     11.4 min  ~$0.08 (estimate, assumption-based)
          command: <the command from the original step>
 
 2. Dependency setup without a cache in '.github/workflows/check_pr_limit.yml'  [estimated, confidence medium]
-   saves ~5.7 min (~$0.04 est.)  in .github/workflows/check_pr_limit.yml
-   98 executions of 1 setup/install step(s) took 8 min in total: actions/setup-python without `cache`
+   saves ~4.8 min (~$0.04 est.)  in .github/workflows/check_pr_limit.yml
+   84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`
    fix:
      # in .github/workflows/check_pr_limit.yml
      - uses: actions/setup-python@v5
@@ -39,8 +39,8 @@ Est. potential :     11.4 min  ~$0.08 (estimate, assumption-based)
          cache: pip   # or pipenv / poetry
 
 3. Dependency setup without a cache in '.github/workflows/check_pr_quality.yml'  [estimated, confidence medium]
-   saves ~5.7 min (~$0.04 est.)  in .github/workflows/check_pr_quality.yml
-   98 executions of 1 setup/install step(s) took 8 min in total: actions/setup-python without `cache`
+   saves ~4.8 min (~$0.04 est.)  in .github/workflows/check_pr_quality.yml
+   84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`
    fix:
      # in .github/workflows/check_pr_quality.yml
      - uses: actions/setup-python@v5

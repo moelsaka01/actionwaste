@@ -1,0 +1,137 @@
+{
+  "repo": "drevops/vortex",
+  "days": 30,
+  "generated": "2026-12-14T06:11:53+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 1192,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 3,
+      "cost_usd_estimate": 0.02
+    },
+    "estimated": {
+      "minutes": 495.1,
+      "cost_usd_estimate": 3.17
+    }
+  },
+  "findings": [
+    {
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'Label merge conflicts'",
+      "workflow": ".github/workflows/label-merge-conflict.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 3,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 3,
+      "evidence": [
+        "commit 805d833 on 'feature/3391-deploy-on-label': Label merge conflicts ran in push run #49224300341 and again in pull_request run #49224307116",
+        "commit 4ea8591 on 'feature/3455-pin-binary-checksums': Label merge conflicts ran in push run #49216551358 and again in pull_request run #49216559800",
+        "commit 621fba4 on 'feature/3457-lagoon-trusted-hosts': Label merge conflicts ran in push run #49215322648 and again in pull_request run #49215330159"
+      ],
+      "explanation": "3 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/label-merge-conflict.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/vortex-test-docs.yml'",
+      "workflow": ".github/workflows/vortex-test-docs.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 441.2,
+      "cost_usd_estimate": 2.83,
+      "occurrences": 339,
+      "evidence": [
+        "339 executions of 7 setup/install step(s) took 630 min in total: actions/setup-node without `cache`; `yarn run update-variables` with no dependency cache; `yarn install --frozen-lockfile` with no dependency cache; `yarn run lint` with no dependency cache; `yarn run test:coverage` with no dependency cache; `yarn run spellcheck` with no dependency cache; `yarn run lint-prose` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/vortex-test-docs.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/vortex-deploy-docs.yml'",
+      "workflow": ".github/workflows/vortex-deploy-docs.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 20.8,
+      "cost_usd_estimate": 0.13,
+      "occurrences": 189,
+      "evidence": [
+        "189 executions of 3 setup/install step(s) took 30 min in total: actions/setup-node without `cache`; `yarn install --frozen-lockfile` with no dependency cache; `yarn run update-variables` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/vortex-deploy-docs.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/vortex-test-common.yml'",
+      "workflow": ".github/workflows/vortex-test-common.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 15.5,
+      "cost_usd_estimate": 0.1,
+      "occurrences": 181,
+      "evidence": [
+        "181 executions of 2 setup/install step(s) took 22 min in total: actions/setup-node without `cache`; `yarn install --frozen-lockfile` with no dependency cache; `composer install` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/vortex-test-common.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/vortex-test-installer.yml'",
+      "workflow": ".github/workflows/vortex-test-installer.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 15.5,
+      "cost_usd_estimate": 0.1,
+      "occurrences": 181,
+      "evidence": [
+        "181 executions of 2 setup/install step(s) took 22 min in total: actions/setup-node without `cache`; `composer install` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/vortex-test-installer.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/vortex-test-windows.yml'",
+      "workflow": ".github/workflows/vortex-test-windows.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 1.1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 7,
+      "evidence": [
+        "7 executions of 1 setup/install step(s) took 2 min in total: `composer install` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/vortex-test-windows.yml\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Label merge conflicts'",
+      "workflow": ".github/workflows/label-merge-conflict.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "low",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 of 9 runs with known changed files touched only docs/media files, e.g. .vortex/docs/content/development/variables.mdx"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/label-merge-conflict.yml\non:\n  push:\n    paths-ignore:\n      - '**.mdx'\n  pull_request:\n    paths-ignore:\n      - '**.mdx'\n"
+    }
+  ]
+}

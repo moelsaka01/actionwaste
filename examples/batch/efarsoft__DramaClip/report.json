@@ -1,0 +1,87 @@
+{
+  "repo": "efarsoft/DramaClip",
+  "days": 30,
+  "generated": "2026-12-14T05:23:31+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 11195,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 16,
+      "cost_usd_estimate": 0.14
+    },
+    "estimated": {
+      "minutes": 61,
+      "cost_usd_estimate": 0.49
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job '\u53d1\u5e03\u524d\u5b8c\u6574 CI \u95e8\u7981 / desktop + protocol\uff08lint / typecheck / test\uff09'",
+      "workflow": ".github/workflows/release.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 6,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where '\u53d1\u5e03\u524d\u5b8c\u6574 CI \u95e8\u7981 / desktop + protocol\uff08lint / typecheck / test\uff09' failed and then passed without code changes; usually failing in step 'Run npm run test'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/release.yml, job '\u53d1\u5e03\u524d\u5b8c\u6574 CI \u95e8\u7981 / desktop + protocol\uff08lint / typecheck / test\uff09': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run npm run test\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'service\uff08ruff / mypy / pytest\uff09'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 6,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'service\uff08ruff / mypy / pytest\uff09' failed and then passed without code changes; usually failing in step 'Run python -m pytest --maxfail=25'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'service\uff08ruff / mypy / pytest\uff09': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run python -m pytest --maxfail=25\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'desktop + protocol\uff08lint / typecheck / test\uff09'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 4,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'desktop + protocol\uff08lint / typecheck / test\uff09' failed and then passed without code changes; usually failing in step 'Run npm run test'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'desktop + protocol\uff08lint / typecheck / test\uff09': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run npm run test\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "high",
+      "minutes_saved": 61,
+      "cost_usd_estimate": 0.49,
+      "occurrences": 5,
+      "evidence": [
+        "5 of 59 runs with known changed files touched only docs/media files, e.g. README.md, desktop/src/assets/images/wechat-group.jpg, docs/images/wechat-group.png, docs/research/2026-12-09-r5-2b-emotion-curve.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/ci.yml\non:\n  push:\n    paths-ignore:\n      - '**.jpg'\n      - '**.md'\n      - 'docs/**'\n  pull_request:\n    paths-ignore:\n      - '**.jpg'\n      - '**.md'\n      - 'docs/**'\n"
+    }
+  ]
+}

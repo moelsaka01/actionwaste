@@ -1,0 +1,79 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\Particular__docs.particular.net\report.md and examples\batch\Particular__docs.particular.net\report.json
+actionwaste: Particular/docs.particular.net  (last 30 days, 100 runs, 271 billable min)
+
+Observed waste :        1 min  ~$0.01 (estimate)
+Est. potential :     83.1 min  ~$0.59 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'Copilot Setup Steps'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/copilot-setup-steps.yml
+   commit 210382d on 'renovate/particular.docstool-7.x': Copilot setup ran in push run #49217032254 and again in pull_request run #49217043569
+   fix:
+     # replace the `on:` block in .github/workflows/copilot-setup-steps.yml
+     on:
+       push:
+         branches: [master]
+       pull_request:
+
+2. Runs on changes that can't affect 'PullRequest'  [estimated, HEURISTIC, confidence high]
+   saves ~53 min (~$0.41 est.)  in .github/workflows/validate-pull-requests.yml
+   15 of 20 runs with known changed files touched only docs/media files, e.g. Snippets/Templates/Templates_6/usage.txt, Snippets/Templates/Templates_7/usage.txt, monitoring/metrics/definitions.md, monitoring/metrics/queue-length-troubleshooting.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/validate-pull-requests.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+           - '**.png'
+           - '**.txt'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+           - '**.png'
+           - '**.txt'
+
+3. Runs on changes that can't affect 'VerifyMaster'  [estimated, HEURISTIC, confidence high]
+   saves ~16 min (~$0.10 est.)  in .github/workflows/validate-master.yml
+   8 of 10 runs with known changed files touched only docs/media files, e.g. .github/skills/particular-docs-review/SKILL.md, README.md, transports/google-pub-sub/topology.md, transports/google-pub-sub/transaction-support.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/validate-master.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+4. Runs on changes that can't affect 'Publish'  [estimated, HEURISTIC, confidence high]
+   saves ~14 min (~$0.08 est.)  in .github/workflows/publish-samples.yml
+   8 of 10 runs with known changed files touched only docs/media files, e.g. .github/skills/particular-docs-review/SKILL.md, README.md, transports/google-pub-sub/topology.md, transports/google-pub-sub/transaction-support.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/publish-samples.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+
+5. Dependency setup without a cache in '.github/workflows/run-scripts.yml'  [estimated, confidence medium]
+   saves ~0.1 min (~$0.00 est.)  in .github/workflows/run-scripts.yml
+   1 executions of 2 setup/install step(s) took 0 min in total: actions/setup-dotnet without `cache`; actions/setup-node without `cache`
+   fix:
+     # in .github/workflows/run-scripts.yml
+     - uses: actions/setup-dotnet@<keep>
+       with:
+         cache: true   # dotnet
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

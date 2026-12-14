@@ -1,21 +1,21 @@
 {
   "repo": "vuejs/core",
   "days": 30,
-  "generated": "2026-12-13T21:13:57+00:00",
+  "generated": "2026-12-14T05:23:12+00:00",
   "private_repo": false,
   "runs_analysed": 202,
-  "total_billable_minutes": 431,
+  "total_billable_minutes": 418,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 201,
-      "cost_usd_estimate": 1.41
+      "minutes": 27,
+      "cost_usd_estimate": 0.16
     },
     "estimated": {
-      "minutes": 6.3,
-      "cost_usd_estimate": 0.04
+      "minutes": 11.7,
+      "cost_usd_estimate": 0.07
     }
   },
   "findings": [
@@ -25,18 +25,18 @@
       "workflow": ".github/workflows/ci.yml",
       "category": "observed",
       "heuristic": false,
-      "confidence": "high",
-      "minutes_saved": 198,
-      "cost_usd_estimate": 1.39,
-      "occurrences": 26,
+      "confidence": "medium",
+      "minutes_saved": 24,
+      "cost_usd_estimate": 0.14,
+      "occurrences": 24,
       "evidence": [
-        "commit 93da09d on 'renovate/lint' ran as push (run #49105328066) and as pull_request",
-        "commit 559a525 on 'renovate/lint' ran as push (run #49064090426) and as pull_request",
-        "commit a511a9d on 'renovate/compiler' ran as push (run #49064075377) and as pull_request",
-        "commit 37009e7 on 'renovate/major-compiler' ran as push (run #48993761240) and as pull_request"
+        "commit fd1eab1 on 'edison1105/vapor-props-perf': continuous-release ran in push run #49206334054 and again in pull_request run #49206438487",
+        "commit e424790 on 'edison1105/vapor-slot-props': continuous-release ran in push run #49205344466 and again in pull_request run #49206158799",
+        "commit fa03713 on 'edison1105/refactor-vapor-slot': continuous-release ran in push run #49189494717 and again in pull_request run #49189519255",
+        "commit 3d82b66 on 'edison1105/refactor-vapor-hydration': continuous-release ran in push run #49184201040 and again in pull_request run #49184302737"
       ],
-      "explanation": "26 commits were built twice, once for the branch push and once for the open pull request. Limit `push` to the default branch so branch pushes are only built through their PR.",
-      "fix_yaml": "# replace the `on:` block in .github/workflows/ci.yml\non:\n  push:\n    branches: [main]\n  pull_request:\n"
+      "explanation": "24 commits ran these jobs under both triggers: continuous-release. Other jobs in this workflow run only once (the workflow already guards them with `github.event_name` conditions), so dropping the `push` trigger would be wrong here. Add a condition to just the duplicated job(s). This may be intentional (for example a job that publishes a PR preview), so check what it does before applying.",
+      "fix_yaml": "# in .github/workflows/ci.yml, on each duplicated job (continuous-release):\njobs:\n  <job>:\n    # run on push for in-repo branches; on pull_request only for forks\n    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository\n"
     },
     {
       "kind": "flaky",
@@ -55,17 +55,33 @@
       "fix_yaml": "# in .github/workflows/release.yml, job 'release': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Build and publish\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
     },
     {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/ci.yml'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 6.5,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 51,
+      "evidence": [
+        "51 executions of 1 setup/install step(s) took 9 min in total: `vpx pkg-pr-new publish --compact --pnpm ` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/ci.yml\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
       "kind": "cache-miss",
       "title": "Cache 'node-cache-Linux-x64-pnpm' is written but almost never reused",
       "workflow": "(cache key: node-cache-Linux-x64-pnpm)",
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 2.5,
+      "minutes_saved": 1.9,
       "cost_usd_estimate": 0.01,
-      "occurrences": 17,
+      "occurrences": 13,
       "evidence": [
-        "17 of 18 caches with this key prefix were never read after being saved"
+        "13 of 14 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-node-cache-Linux-x64-pnpm-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-node-cache-Linux-x64-pnpm-\n"
@@ -77,11 +93,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 1.4,
+      "minutes_saved": 1.5,
       "cost_usd_estimate": 0.01,
-      "occurrences": 9,
+      "occurrences": 10,
       "evidence": [
-        "9 of 12 caches with this key prefix were never read after being saved"
+        "10 of 12 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-chromium-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-chromium-\n"
@@ -93,11 +109,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 1.2,
+      "minutes_saved": 0.9,
       "cost_usd_estimate": 0.01,
-      "occurrences": 8,
+      "occurrences": 6,
       "evidence": [
-        "8 of 9 caches with this key prefix were never read after being saved"
+        "6 of 7 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-node-cache-Windows-x64-pnpm-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-node-cache-Windows-x64-pnpm-\n"
@@ -109,11 +125,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "low",
-      "minutes_saved": 1.2,
+      "minutes_saved": 0.9,
       "cost_usd_estimate": 0.01,
-      "occurrences": 8,
+      "occurrences": 6,
       "evidence": [
-        "8 of 9 caches with this key prefix were never read after being saved"
+        "6 of 7 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-playwright-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-playwright-\n"

@@ -1,22 +1,20 @@
 {
   "repo": "astral-sh/ruff",
   "days": 30,
-  "generated": "2026-12-13T21:14:09+00:00",
+  "generated": "2026-12-14T06:15:56+00:00",
   "private_repo": false,
-  "runs_analysed": 243,
-  "total_billable_minutes": 8415,
+  "runs_analysed": 246,
+  "total_billable_minutes": 8589,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
-  "warnings": [
-    "Skipped run 49113077341: jobs unavailable (502)."
-  ],
+  "warnings": [],
   "totals": {
     "observed": {
       "minutes": 8,
       "cost_usd_estimate": 0.44
     },
     "estimated": {
-      "minutes": 14.5,
+      "minutes": 14.6,
       "cost_usd_estimate": 0.09
     }
   },
@@ -60,11 +58,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 8.5,
+      "minutes_saved": 8.6,
       "cost_usd_estimate": 0.05,
-      "occurrences": 110,
+      "occurrences": 112,
       "evidence": [
-        "110 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache"
+        "112 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/publish-ty-playground.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
@@ -80,7 +78,7 @@
       "cost_usd_estimate": 0.01,
       "occurrences": 14,
       "evidence": [
-        "14 of 18 caches with this key prefix were never read after being saved"
+        "14 of 17 caches with this key prefix were never read after being saved"
       ],
       "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
       "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-prek-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-prek-\n"

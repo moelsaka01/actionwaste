@@ -1,0 +1,106 @@
+{
+  "repo": "w0otdev/V-Notch",
+  "days": 30,
+  "generated": "2026-12-14T06:14:27+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 1300,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 260,
+      "cost_usd_estimate": 2.29
+    },
+    "estimated": {
+      "minutes": 124.2,
+      "cost_usd_estimate": 1.17
+    }
+  },
+  "findings": [
+    {
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 233,
+      "cost_usd_estimate": 2.03,
+      "occurrences": 19,
+      "evidence": [
+        "commit 5f246c6 on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, Windo ran in push run #48988124054 and again in pull_request run #48988127988",
+        "commit b9f128b on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, Windo ran in push run #48974823297 and again in pull_request run #48974827290",
+        "commit cd402de on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, valid ran in push run #48959947786 and again in pull_request run #48959952709",
+        "commit 5d04b32 on 'development': Build tested native artifact, CodeQL security analysis, Secrets and pipeline checks, valid ran in push run #48959548000 and again in pull_request run #48959551675"
+      ],
+      "explanation": "19 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/ci.yml\non:\n  push:\n    branches: [master]\n  pull_request:\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Windows tests'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 26,
+      "cost_usd_estimate": 0.26,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Windows tests' failed and then passed without code changes; usually failing in step 'Run unit test shard 1'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'Windows tests': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run unit test shard 1\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'validate'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 2,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'validate' failed and then passed without code changes; usually failing in step 'Require all applicable checks'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/ci.yml, job 'validate': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Require all applicable checks\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'CI'",
+      "workflow": ".github/workflows/ci.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "medium",
+      "minutes_saved": 119,
+      "cost_usd_estimate": 1.14,
+      "occurrences": 2,
+      "evidence": [
+        "2 of 39 runs with known changed files touched only docs/media files, e.g. docs/PRIVACY_POLICY.md, docs/PRIVACY_POLICY_VI.md, docs/TERMS_OF_SERVICE.md, docs/TERMS_OF_SERVICE_VI.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/ci.yml\non:\n  push:\n    paths-ignore:\n      - 'docs/**'\n  pull_request:\n    paths-ignore:\n      - 'docs/**'\n"
+    },
+    {
+      "kind": "cache-miss",
+      "title": "Cache 'ci-success-v1' is written but almost never reused",
+      "workflow": "(cache key: ci-success-v1)",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 5.2,
+      "cost_usd_estimate": 0.03,
+      "occurrences": 24,
+      "evidence": [
+        "24 of 24 caches with this key prefix were never read after being saved"
+      ],
+      "explanation": "Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.",
+      "fix_yaml": "- uses: actions/cache@v4\n  with:\n    path: <same path as today>\n    key: ${{ runner.os }}-ci-success-v1-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-ci-success-v1-\n"
+    }
+  ]
+}

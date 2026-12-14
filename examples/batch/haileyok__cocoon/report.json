@@ -1,0 +1,39 @@
+{
+  "repo": "haileyok/cocoon",
+  "days": 30,
+  "generated": "2026-12-14T05:32:31+00:00",
+  "private_repo": false,
+  "runs_analysed": 98,
+  "total_billable_minutes": 484,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    },
+    "estimated": {
+      "minutes": 56.6,
+      "cost_usd_estimate": 0.31
+    }
+  },
+  "findings": [
+    {
+      "kind": "slow-step",
+      "title": "Slow step 'Build and push Docker image' in job 'build-and-push-image'",
+      "workflow": ".github/workflows/docker-image.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "low",
+      "minutes_saved": 56.6,
+      "cost_usd_estimate": 0.31,
+      "occurrences": 68,
+      "evidence": [
+        "median 1.7 min, 113 min total over 68 runs"
+      ],
+      "explanation": "Docker builds can reuse layers through the GitHub cache backend (assumed ~50% faster on warm cache).",
+      "fix_yaml": "# .github/workflows/docker-image.yml, job 'build-and-push-image'\n# in the docker/build-push-action step\n  with:\n    cache-from: type=gha\n    cache-to: type=gha,mode=max\n"
+    }
+  ]
+}

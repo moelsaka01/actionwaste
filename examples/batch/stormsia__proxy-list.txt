@@ -1,0 +1,25 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\stormsia__proxy-list\report.md and examples\batch\stormsia__proxy-list\report.json
+actionwaste: stormsia/proxy-list  (last 30 days, 99 runs, 218 billable min)
+
+Observed waste :        1 min  ~$0.01 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+1. Flaky job 'deploy'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/nextjs.yml
+   1 commit(s) where 'deploy' failed and then passed without code changes; usually failing in step 'Deploy to GitHub Pages'
+   fix:
+     # in .github/workflows/nextjs.yml, job 'deploy': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Deploy to GitHub Pages
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

@@ -1,0 +1,103 @@
+{
+  "repo": "Particular/docs.particular.net",
+  "days": 30,
+  "generated": "2026-12-14T06:14:56+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 271,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    },
+    "estimated": {
+      "minutes": 83.1,
+      "cost_usd_estimate": 0.59
+    }
+  },
+  "findings": [
+    {
+      "kind": "duplicate",
+      "title": "Duplicate push + pull_request runs in 'Copilot Setup Steps'",
+      "workflow": ".github/workflows/copilot-setup-steps.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "commit 210382d on 'renovate/particular.docstool-7.x': Copilot setup ran in push run #49217032254 and again in pull_request run #49217043569"
+      ],
+      "explanation": "1 commits ran the same jobs twice, once for the branch push and once for its pull request. Limit `push` to the default branch so branch pushes are built only through their PR. Check first that nothing relies on branch-push runs (for example branches without PRs).",
+      "fix_yaml": "# replace the `on:` block in .github/workflows/copilot-setup-steps.yml\non:\n  push:\n    branches: [master]\n  pull_request:\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'PullRequest'",
+      "workflow": ".github/workflows/validate-pull-requests.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "high",
+      "minutes_saved": 53,
+      "cost_usd_estimate": 0.41,
+      "occurrences": 15,
+      "evidence": [
+        "15 of 20 runs with known changed files touched only docs/media files, e.g. Snippets/Templates/Templates_6/usage.txt, Snippets/Templates/Templates_7/usage.txt, monitoring/metrics/definitions.md, monitoring/metrics/queue-length-troubleshooting.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/validate-pull-requests.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n      - '**.png'\n      - '**.txt'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n      - '**.png'\n      - '**.txt'\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'VerifyMaster'",
+      "workflow": ".github/workflows/validate-master.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "high",
+      "minutes_saved": 16,
+      "cost_usd_estimate": 0.1,
+      "occurrences": 8,
+      "evidence": [
+        "8 of 10 runs with known changed files touched only docs/media files, e.g. .github/skills/particular-docs-review/SKILL.md, README.md, transports/google-pub-sub/topology.md, transports/google-pub-sub/transaction-support.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/validate-master.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Publish'",
+      "workflow": ".github/workflows/publish-samples.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "high",
+      "minutes_saved": 14,
+      "cost_usd_estimate": 0.08,
+      "occurrences": 8,
+      "evidence": [
+        "8 of 10 runs with known changed files touched only docs/media files, e.g. .github/skills/particular-docs-review/SKILL.md, README.md, transports/google-pub-sub/topology.md, transports/google-pub-sub/transaction-support.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/publish-samples.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/run-scripts.yml'",
+      "workflow": ".github/workflows/run-scripts.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 0.1,
+      "cost_usd_estimate": 0.0,
+      "occurrences": 1,
+      "evidence": [
+        "1 executions of 2 setup/install step(s) took 0 min in total: actions/setup-dotnet without `cache`; actions/setup-node without `cache`"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/run-scripts.yml\n- uses: actions/setup-dotnet@<keep>\n  with:\n    cache: true   # dotnet\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
+    }
+  ]
+}

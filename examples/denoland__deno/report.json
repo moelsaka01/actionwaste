@@ -1,10 +1,10 @@
 {
   "repo": "denoland/deno",
   "days": 30,
-  "generated": "2026-12-13T21:14:10+00:00",
+  "generated": "2026-12-14T06:15:37+00:00",
   "private_repo": false,
-  "runs_analysed": 140,
-  "total_billable_minutes": 46575,
+  "runs_analysed": 139,
+  "total_billable_minutes": 46012,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
@@ -14,8 +14,8 @@
       "cost_usd_estimate": 6.59
     },
     "estimated": {
-      "minutes": 78.9,
-      "cost_usd_estimate": 1.35
+      "minutes": 77.6,
+      "cost_usd_estimate": 1.33
     }
   },
   "findings": [
@@ -90,11 +90,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 78.6,
-      "cost_usd_estimate": 1.34,
-      "occurrences": 1961,
+      "minutes_saved": 77.3,
+      "cost_usd_estimate": 1.32,
+      "occurrences": 1930,
       "evidence": [
-        "1961 executions of 4 setup/install step(s) took 112 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache"
+        "1930 executions of 4 setup/install step(s) took 110 min in total: actions/setup-node without `cache`; `npm install -g pnpm` with no dependency cache; `npm install -g deno@${{ steps.publish-ve` with no dependency cache"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/npm_publish.generated.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"

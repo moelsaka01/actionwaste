@@ -1,6 +1,6 @@
 # actionwaste report: grafana/grafana
 
-Last 30 days, 145 completed runs analysed (2,894 billable minutes). Generated 2026-12-13.
+Last 30 days, 187 completed runs analysed (2,706 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 
@@ -9,18 +9,40 @@ Last 30 days, 145 completed runs analysed (2,894 billable minutes). Generated 20
 
 ## What you can save
 
-- **Observed waste:** 0 min (~$0.00 est.), 0.0% of analysed minutes
-- **Estimated further savings (assumption-based):** 45.0 min (~$0.27 est.)
+- **Observed waste:** 17 min (~$0.10 est.), 0.6% of analysed minutes
+- **Estimated further savings (assumption-based):** 19.2 min (~$0.12 est.)
 
 | # | Fix | Saves (min) | Est. cost | Type |
 |---|---|---:|---:|---|
-| 1 | Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused | 24.9 | ~$0.15 | estimated, confidence low |
-| 2 | Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused | 13.2 | ~$0.08 | estimated, confidence low |
-| 3 | Cache 'e2e-build-backend-Linux' is written but almost never reused | 6.9 | ~$0.04 | estimated, confidence low |
+| 1 | Flaky job 'Compatibility' | 17 | ~$0.10 | observed |
+| 2 | Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused | 7.8 | ~$0.05 | estimated, confidence low |
+| 3 | Cache 'e2e-build-backend-Linux' is written but almost never reused | 6.3 | ~$0.04 | estimated, confidence low |
+| 4 | Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused | 5.1 | ~$0.03 | estimated, confidence low |
 
-## 1. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused
+## 1. Flaky job 'Compatibility'
 
-**Saves about 24.9 min (~$0.15 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: frontend-build-v2-Linux- sourcemaps-false- )`
+**Saves about 17 min (~$0.10 est.)** over this window. Type: observed. Workflow: `.github/workflows/pr-test-compat.yml`
+
+Paste this:
+
+```yaml
+# in .github/workflows/pr-test-compat.yml, job 'Compatibility': wrap the unstable step (stop-gap, then fix the root cause)
+- name: <the failing step>
+  uses: nick-fields/retry@v3
+  with:
+    timeout_minutes: 10
+    max_attempts: 2
+    command: <the command from the original step>
+```
+
+These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.
+
+Evidence:
+- 1 commit(s) where 'Compatibility' failed and then passed without code changes
+
+## 2. Cache 'frontend-build-v2-Linux- sourcemaps-false- ' is written but almost never reused
+
+**Saves about 7.8 min (~$0.05 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: frontend-build-v2-Linux- sourcemaps-false- )`
 
 Paste this:
 
@@ -36,31 +58,11 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 83 of 107 caches with this key prefix were never read after being saved
-
-## 2. Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused
-
-**Saves about 13.2 min (~$0.08 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: frontend-build-v2-Linux- sourcemaps-true- )`
-
-Paste this:
-
-```yaml
-- uses: actions/cache@v4
-  with:
-    path: <same path as today>
-    key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -${{ hashFiles('**/<lockfile>') }}
-    restore-keys: |
-      ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -
-```
-
-Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
-
-Evidence:
-- 44 of 50 caches with this key prefix were never read after being saved
+- 52 of 74 caches with this key prefix were never read after being saved
 
 ## 3. Cache 'e2e-build-backend-Linux' is written but almost never reused
 
-**Saves about 6.9 min (~$0.04 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: e2e-build-backend-Linux)`
+**Saves about 6.3 min (~$0.04 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: e2e-build-backend-Linux)`
 
 Paste this:
 
@@ -76,7 +78,27 @@ Paste this:
 Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
 
 Evidence:
-- 23 of 31 caches with this key prefix were never read after being saved
+- 42 of 47 caches with this key prefix were never read after being saved
+
+## 4. Cache 'frontend-build-v2-Linux- sourcemaps-true- ' is written but almost never reused
+
+**Saves about 5.1 min (~$0.03 est.)** over this window. Type: estimated, confidence low. Workflow: `(cache key: frontend-build-v2-Linux- sourcemaps-true- )`
+
+Paste this:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: <same path as today>
+    key: ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -${{ hashFiles('**/<lockfile>') }}
+    restore-keys: |
+      ${{ runner.os }}-frontend-build-v2-Linux- sourcemaps-true- -
+```
+
+Each entry that is never restored means a run that rebuilt everything. This usually means the key contains something unique per run (a SHA, run id, or timestamp). Use a key based on the lockfile and a `restore-keys` fallback. Estimated using the median install-step duration seen in these runs; low confidence.
+
+Evidence:
+- 34 of 41 caches with this key prefix were never read after being saved
 
 ---
 Generated by actionwaste. Savings counts are calculated from past runs and are not guarantees.

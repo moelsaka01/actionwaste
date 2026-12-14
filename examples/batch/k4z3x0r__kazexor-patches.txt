@@ -1,0 +1,45 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\k4z3x0r__kazexor-patches\report.md and examples\batch\k4z3x0r__kazexor-patches\report.json
+actionwaste: k4z3x0r/kazexor-patches  (last 30 days, 85 runs, 422 billable min)
+
+Observed waste :       63 min  ~$0.38 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'CodeQL'  [observed]
+   saves ~31 min (~$0.19 est.)  in .github/workflows/codeql.yml
+   commit 1bac3dc on 'dev': Analyze ran in push run #49217257039 and again in pull_request run #49217263693
+   fix:
+     # replace the `on:` block in .github/workflows/codeql.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+2. Duplicate push + pull_request runs in 'CI'  [observed]
+   saves ~27 min (~$0.16 est.)  in .github/workflows/ci.yml
+   commit 1bac3dc on 'dev': Build, Test & Verify API 26, Fast Static & Python Gates ran in push run #49217257029 and again in pull_request run #49217263623
+   fix:
+     # replace the `on:` block in .github/workflows/ci.yml
+     on:
+       push:
+         branches: [main]
+       pull_request:
+
+3. Flaky job 'Release'  [observed]
+   saves ~5 min (~$0.03 est.)  in .github/workflows/release.yml
+   1 commit(s) where 'Release' failed and then passed without code changes; usually failing in step 'Release'
+   fix:
+     # in .github/workflows/release.yml, job 'Release': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Release
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

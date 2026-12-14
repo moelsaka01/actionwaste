@@ -19,6 +19,7 @@ def build_parser():
     p.add_argument("--days", type=int, default=30, help="look-back window (default 30)")
     p.add_argument("--max-runs", type=int, default=300, help="cap on completed runs analysed (default 300)")
     p.add_argument("--max-commit-lookups", type=int, default=120, help="cap on commit/PR file lookups for the paths check")
+    p.add_argument("--max-wait", type=int, default=900, help="longest rate-limit wait in seconds before stopping with a partial result (default 900)")
     p.add_argument("--json", action="store_true", help="print the report as JSON on stdout")
     p.add_argument("--out", metavar="DIR", help="write report.md and report.json into DIR")
     p.add_argument("--no-cache", action="store_true", help="do not use the on-disk API cache")
@@ -39,7 +40,7 @@ def main(argv=None) -> int:
         print("error: repo must look like owner/repo", file=sys.stderr)
         return 2
     log = (lambda m: None) if args.json else (lambda m: print(m, file=sys.stderr))
-    api = GhApi(cache_dir=Path(args.cache_dir) if args.cache_dir else None, use_cache=not args.no_cache, log=log)
+    api = GhApi(cache_dir=Path(args.cache_dir) if args.cache_dir else None, use_cache=not args.no_cache, max_wait=args.max_wait, log=log)
     try:
         data = collect(api, args.repo, args.days, args.max_runs, progress=log)
         pricing = load_pricing(offline=args.offline_pricing)

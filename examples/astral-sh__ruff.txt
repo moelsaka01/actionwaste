@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,11 +11,10 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\astral-sh__ruff\report.md and examples\astral-sh__ruff\report.json
-actionwaste: astral-sh/ruff  (last 30 days, 243 runs, 8,415 billable min)
+actionwaste: astral-sh/ruff  (last 30 days, 246 runs, 8,589 billable min)
 
-warning: Skipped run 49113077341: jobs unavailable (502).
 Observed waste :        8 min  ~$0.44 (estimate)
-Est. potential :     14.5 min  ~$0.09 (estimate, assumption-based)
+Est. potential :     14.6 min  ~$0.09 (estimate, assumption-based)
 
 1. Flaky job 'cargo test'  [observed]
    saves ~7 min (~$0.43 est.)  in .github/workflows/ci.yaml
@@ -42,8 +41,8 @@ Est. potential :     14.5 min  ~$0.09 (estimate, assumption-based)
          command: <the command from the original step>
 
 3. Dependency setup without a cache in '.github/workflows/publish-ty-playground.yml'  [estimated, confidence medium]
-   saves ~8.5 min (~$0.05 est.)  in .github/workflows/publish-ty-playground.yml
-   110 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache
+   saves ~8.6 min (~$0.05 est.)  in .github/workflows/publish-ty-playground.yml
+   112 executions of 3 setup/install step(s) took 12 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts` with no dependency cache
    fix:
      # in .github/workflows/publish-ty-playground.yml
      - uses: actions/setup-node@v4
@@ -59,7 +58,7 @@ Est. potential :     14.5 min  ~$0.09 (estimate, assumption-based)
 
 4. Cache 'prek' is written but almost never reused  [estimated, confidence low]
    saves ~1.9 min (~$0.01 est.)  in (cache key: prek)
-   14 of 18 caches with this key prefix were never read after being saved
+   14 of 17 caches with this key prefix were never read after being saved
    fix:
      - uses: actions/cache@v4
        with:

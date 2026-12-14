@@ -1,0 +1,144 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\hpoenixf__open-etf-agent\report.md and examples\batch\hpoenixf__open-etf-agent\report.json
+actionwaste: hpoenixf/open-etf-agent  (last 30 days, 100 runs, 1,103 billable min)
+
+Observed waste :       42 min  ~$0.25 (estimate)
+Est. potential :    215.3 min  ~$2.10 (estimate, assumption-based)
+
+1. Superseded runs in 'Verify'  [observed]
+   saves ~23 min (~$0.14 est.)  in .github/workflows/verify.yml
+   run #49217757047 (pull_request on 219) was still running when a newer push started run #49218075531
+   fix:
+     # add at the top level of .github/workflows/verify.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+2. Flaky job 'Runtime tests'  [observed]
+   saves ~10 min (~$0.06 est.)  in .github/workflows/verify.yml
+   5 commit(s) where 'Runtime tests' failed and then passed without code changes; usually failing in step 'Run one isolated runtime shard'
+   fix:
+     # in .github/workflows/verify.yml, job 'Runtime tests': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run one isolated runtime shard
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Superseded runs in 'PostgreSQL runtime qualification'  [observed]
+   saves ~9 min (~$0.05 est.)  in .github/workflows/postgres-runtime.yml
+   run #49216498837 (pull_request on 219) was still running when a newer push started run #49216934024
+   fix:
+     # add at the top level of .github/workflows/postgres-runtime.yml
+     concurrency:
+       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+4. Flaky job 'publish'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/release.yml
+   1 commit(s) where 'publish' failed and then passed without code changes; usually failing in step 'Verify owner merge and publish once'
+   fix:
+     # in .github/workflows/release.yml, job 'publish': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Verify owner merge and publish once
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+5. Runs on changes that can't affect 'Verify'  [estimated, HEURISTIC, confidence medium]
+   saves ~58 min (~$0.35 est.)  in .github/workflows/verify.yml
+   3 of 15 runs with known changed files touched only docs/media files, e.g. README.md, README.zh-CN.md, docs/plan/engineering-lab-roadmap.md, docs/plan/engineering-lab-roadmap.zh-CN.md
+   fix:
+     # add under the push / pull_request triggers in .github/workflows/verify.yml
+     on:
+       push:
+         paths-ignore:
+           - '**.md'
+           - 'docs/**'
+       pull_request:
+         paths-ignore:
+           - '**.md'
+           - 'docs/**'
+
+6. Dependency setup without a cache in '.github/workflows/postgres-jaeger.yml'  [estimated, confidence medium]
+   saves ~35.1 min (~$0.37 est.)  in .github/workflows/postgres-jaeger.yml
+   809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache
+   fix:
+     # in .github/workflows/postgres-jaeger.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+7. Dependency setup without a cache in '.github/workflows/postgres-runtime.yml'  [estimated, confidence medium]
+   saves ~35.1 min (~$0.37 est.)  in .github/workflows/postgres-runtime.yml
+   809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache
+   fix:
+     # in .github/workflows/postgres-runtime.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+8. Dependency setup without a cache in '.github/workflows/verify.yml'  [estimated, confidence medium]
+   saves ~35.1 min (~$0.37 est.)  in .github/workflows/verify.yml
+   809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache
+   fix:
+     # in .github/workflows/verify.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+9. Dependency setup without a cache in '.github/workflows/postgres-account.yml'  [estimated, confidence medium]
+   saves ~26.1 min (~$0.32 est.)  in .github/workflows/postgres-account.yml
+   461 executions of 2 setup/install step(s) took 37 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache
+   fix:
+     # in .github/workflows/postgres-account.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+10. Dependency setup without a cache in '.github/workflows/quickstart.yml'  [estimated, confidence medium]
+   saves ~25.9 min (~$0.32 est.)  in .github/workflows/quickstart.yml
+   454 executions of 1 setup/install step(s) took 37 min in total: actions/setup-node without `cache`
+   fix:
+     # in .github/workflows/quickstart.yml
+     - uses: actions/setup-node@v4
+       with:
+         node-version: <keep your version>
+         cache: npm   # or yarn / pnpm
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

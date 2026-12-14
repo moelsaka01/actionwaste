@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,7 +11,7 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\cli__cli\report.md and examples\cli__cli\report.json
-actionwaste: cli/cli  (last 30 days, 239 runs, 408 billable min)
+actionwaste: cli/cli  (last 30 days, 242 runs, 390 billable min)
 
 Observed waste :        0 min  ~$0.00 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)

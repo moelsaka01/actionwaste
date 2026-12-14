@@ -1,6 +1,6 @@
 # actionwaste report: cli/cli
 
-Last 30 days, 239 completed runs analysed (408 billable minutes). Generated 2026-12-13.
+Last 30 days, 242 completed runs analysed (390 billable minutes). Generated 2026-12-14.
 
 > This is a public repository: standard hosted runners are free for it. Dollar figures show what the same usage would cost on a private repository.
 

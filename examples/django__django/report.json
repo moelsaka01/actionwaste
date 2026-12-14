@@ -1,21 +1,21 @@
 {
   "repo": "django/django",
   "days": 30,
-  "generated": "2026-12-13T21:13:56+00:00",
+  "generated": "2026-12-14T06:17:13+00:00",
   "private_repo": false,
-  "runs_analysed": 248,
-  "total_billable_minutes": 562,
+  "runs_analysed": 250,
+  "total_billable_minutes": 516,
   "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
   "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
   "warnings": [],
   "totals": {
     "observed": {
-      "minutes": 2,
-      "cost_usd_estimate": 0.01
+      "minutes": 7,
+      "cost_usd_estimate": 0.04
     },
     "estimated": {
-      "minutes": 11.4,
-      "cost_usd_estimate": 0.08
+      "minutes": 9.6,
+      "cost_usd_estimate": 0.07
     }
   },
   "findings": [
@@ -26,11 +26,11 @@
       "category": "observed",
       "heuristic": false,
       "confidence": "high",
-      "minutes_saved": 2,
-      "cost_usd_estimate": 0.01,
-      "occurrences": 2,
+      "minutes_saved": 7,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 3,
       "evidence": [
-        "2 commit(s) where 'Run Quality Checks on a PR' failed and then passed without code changes; usually failing in step 'Run PR quality checks'"
+        "3 commit(s) where 'Run Quality Checks on a PR' failed and then passed without code changes; usually failing in step 'Run PR quality checks'"
       ],
       "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
       "fix_yaml": "# in .github/workflows/check_pr_quality.yml, job 'Run Quality Checks on a PR': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run PR quality checks\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
@@ -42,11 +42,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 5.7,
+      "minutes_saved": 4.8,
       "cost_usd_estimate": 0.04,
-      "occurrences": 98,
+      "occurrences": 84,
       "evidence": [
-        "98 executions of 1 setup/install step(s) took 8 min in total: actions/setup-python without `cache`"
+        "84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/check_pr_limit.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n"
@@ -58,11 +58,11 @@
       "category": "estimated",
       "heuristic": false,
       "confidence": "medium",
-      "minutes_saved": 5.7,
+      "minutes_saved": 4.8,
       "cost_usd_estimate": 0.04,
-      "occurrences": 98,
+      "occurrences": 84,
       "evidence": [
-        "98 executions of 1 setup/install step(s) took 8 min in total: actions/setup-python without `cache`"
+        "84 executions of 1 setup/install step(s) took 7 min in total: actions/setup-python without `cache`"
       ],
       "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
       "fix_yaml": "# in .github/workflows/check_pr_quality.yml\n- uses: actions/setup-python@v5\n  with:\n    python-version: <keep your version>\n    cache: pip   # or pipenv / poetry\n"

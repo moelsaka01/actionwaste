@@ -1,0 +1,34 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\pantheongpu__pantheonsim\report.md and examples\batch\pantheongpu__pantheonsim\report.json
+actionwaste: pantheongpu/pantheonsim  (last 30 days, 91 runs, 14,528 billable min)
+
+warning: Skipped run 49153398064: jobs unavailable (None).
+warning: Skipped run 49153337625: jobs unavailable (None).
+warning: Skipped run 49152250688: jobs unavailable (None).
+warning: Skipped run 49151904813: jobs unavailable (None).
+warning: Skipped run 49150205615: jobs unavailable (None).
+warning: Skipped run 49147327223: jobs unavailable (None).
+warning: Skipped run 49145453563: jobs unavailable (None).
+warning: Skipped run 49143270607: jobs unavailable (None).
+warning: Skipped run 49134672846: jobs unavailable (None).
+Observed waste :        3 min  ~$0.02 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+1. Flaky job 'hip-tests runtime on amd/mi300x'  [observed]
+   saves ~3 min (~$0.02 est.)  in .github/workflows/external-suites.yml
+   1 commit(s) where 'hip-tests runtime on amd/mi300x' failed and then passed without code changes; usually failing in step 'Run against the baseline'
+   fix:
+     # in .github/workflows/external-suites.yml, job 'hip-tests runtime on amd/mi300x': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Run against the baseline
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

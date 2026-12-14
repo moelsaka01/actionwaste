@@ -1,4 +1,4 @@
-Listing completed runs since 2026-11-13 ...
+Listing completed runs since 2026-11-14 ...
   jobs 25/250
   jobs 50/250
   jobs 75/250
@@ -11,7 +11,7 @@ Listing completed runs since 2026-11-13 ...
   jobs 250/250
 Analysing ...
 Wrote examples\facebook__react\report.md and examples\facebook__react\report.json
-actionwaste: facebook/react  (last 30 days, 166 runs, 1,694 billable min)
+actionwaste: facebook/react  (last 30 days, 163 runs, 1,565 billable min)
 
 Observed waste :        0 min  ~$0.00 (estimate)
 Est. potential :        0 min  ~$0.00 (estimate, assumption-based)

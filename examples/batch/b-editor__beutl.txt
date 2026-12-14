@@ -1,0 +1,46 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\b-editor__beutl\report.md and examples\batch\b-editor__beutl\report.json
+actionwaste: b-editor/beutl  (last 30 days, 100 runs, 4,135 billable min)
+
+Observed waste :       57 min  ~$0.34 (estimate)
+Est. potential :     67.6 min  ~$0.71 (estimate, assumption-based)
+
+1. Flaky job 'test'  [observed]
+   saves ~56 min (~$0.34 est.)  in .github/workflows/dotnet.yml
+   4 commit(s) where 'test' failed and then passed without code changes; usually failing in step 'Test'
+   fix:
+     # in .github/workflows/dotnet.yml, job 'test': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Test
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'build'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/dotnet.yml
+   1 commit(s) where 'build' failed and then passed without code changes; usually failing in step 'Require successful build and tests'
+   fix:
+     # in .github/workflows/dotnet.yml, job 'build': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Require successful build and tests
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Dependency setup without a cache in '.github/workflows/format-check.yml'  [estimated, confidence medium]
+   saves ~67.6 min (~$0.71 est.)  in .github/workflows/format-check.yml
+   694 executions of 1 setup/install step(s) took 97 min in total: actions/setup-dotnet without `cache`
+   fix:
+     # in .github/workflows/format-check.yml
+     - uses: actions/setup-dotnet@<keep>
+       with:
+         cache: true   # dotnet
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

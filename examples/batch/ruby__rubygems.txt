@@ -1,0 +1,113 @@
+Listing completed runs since 2026-11-14 ...
+  jobs 25/100
+  jobs 50/100
+  jobs 75/100
+  jobs 100/100
+Analysing ...
+Wrote examples\batch\ruby__rubygems\report.md and examples\batch\ruby__rubygems\report.json
+actionwaste: ruby/rubygems  (last 30 days, 94 runs, 8,163 billable min)
+
+Observed waste :        3 min  ~$0.03 (estimate)
+Est. potential :    500.3 min  ~$6.50 (estimate, assumption-based)
+
+1. Flaky job 'Rubygems on Windows'  [observed]
+   saves ~2 min (~$0.02 est.)  in .github/workflows/rubygems.yml
+   1 commit(s) where 'Rubygems on Windows' failed and then passed without code changes; usually failing in step 'Install Dependencies'
+   fix:
+     # in .github/workflows/rubygems.yml, job 'Rubygems on Windows': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: Install Dependencies
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+2. Flaky job 'All rubygems jobs pass'  [observed]
+   saves ~1 min (~$0.01 est.)  in .github/workflows/rubygems.yml
+   1 commit(s) where 'All rubygems jobs pass' failed and then passed without code changes; usually failing in step 'check dependent jobs'
+   fix:
+     # in .github/workflows/rubygems.yml, job 'All rubygems jobs pass': wrap the unstable step (stop-gap, then fix the root cause)
+     - name: check dependent jobs
+       uses: nick-fields/retry@v3
+       with:
+         timeout_minutes: 10
+         max_attempts: 2
+         command: <the command from the original step>
+
+3. Dependency setup without a cache in '.github/workflows/ubuntu-lint.yml'  [estimated, confidence medium]
+   saves ~153.8 min (~$2.09 est.)  in .github/workflows/ubuntu-lint.yml
+   1238 executions of 3 setup/install step(s) took 220 min in total: astral-sh/setup-uv without `enable-cache`; `uv pip install -r .github/workflows/lint` with no dependency cache; ruby/setup-ruby without `bundler-cache`
+   fix:
+     # in .github/workflows/ubuntu-lint.yml
+     - uses: astral-sh/setup-uv@v5
+       with:
+         enable-cache: true
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: ruby/setup-ruby@v1
+       with:
+
+4. Dependency setup without a cache in '.github/workflows/install-rubygems.yml'  [estimated, confidence medium]
+   saves ~91.1 min (~$1.16 est.)  in .github/workflows/install-rubygems.yml
+   1150 executions of 7 setup/install step(s) took 130 min in total: ruby/setup-ruby without `bundler-cache`; `bundle install --help | grep -q BUNDLE-I` with no dependency cache; `sudo rm $(which man) && bundle install -` with no dependency cache; actions/setup-java without `cache`; `../bin/bundle install` with no dependency cache
+   fix:
+     # in .github/workflows/install-rubygems.yml
+     - uses: ruby/setup-ruby@v1
+       with:
+         bundler-cache: true
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+     - uses: actions/setup-java@v4
+       with:
+
+5. Dependency setup without a cache in '.github/workflows/realworld-bundler.yml'  [estimated, confidence medium]
+   saves ~86.1 min (~$1.09 est.)  in .github/workflows/realworld-bundler.yml
+   931 executions of 2 setup/install step(s) took 123 min in total: ruby/setup-ruby without `bundler-cache`; `../../../../bin/bundle install` with no dependency cache
+   fix:
+     # in .github/workflows/realworld-bundler.yml
+     - uses: ruby/setup-ruby@v1
+       with:
+         bundler-cache: true
+     - uses: actions/cache@v4
+       with:
+         path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>
+         key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}
+         restore-keys: |
+           ${{ runner.os }}-deps-
+
+6. Dependency setup without a cache in '.github/workflows/benchmark.yml'  [estimated, confidence medium]
+   saves ~84.3 min (~$1.08 est.)  in .github/workflows/benchmark.yml
+   919 executions of 1 setup/install step(s) took 120 min in total: ruby/setup-ruby without `bundler-cache`
+   fix:
+     # in .github/workflows/benchmark.yml
+     - uses: ruby/setup-ruby@v1
+       with:
+         bundler-cache: true
+
+7. Dependency setup without a cache in '.github/workflows/system-rubygems-bundler.yml'  [estimated, confidence medium]
+   saves ~84.3 min (~$1.08 est.)  in .github/workflows/system-rubygems-bundler.yml
+   919 executions of 1 setup/install step(s) took 120 min in total: ruby/setup-ruby without `bundler-cache`
+   fix:
+     # in .github/workflows/system-rubygems-bundler.yml
+     - uses: ruby/setup-ruby@v1
+       with:
+         bundler-cache: true
+
+8. Dependency setup without a cache in '.github/workflows/ruby-core.yml'  [estimated, confidence medium]
+   saves ~0.7 min (~$0.00 est.)  in .github/workflows/ruby-core.yml
+   56 executions of 1 setup/install step(s) took 1 min in total: ruby/setup-ruby without `bundler-cache`
+   fix:
+     # in .github/workflows/ruby-core.yml
+     - uses: ruby/setup-ruby@v1
+       with:
+         bundler-cache: true
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

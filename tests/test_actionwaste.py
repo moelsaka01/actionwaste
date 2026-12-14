@@ -110,6 +110,29 @@ class Detectors(unittest.TestCase):
         self.assertEqual(fs[0].minutes, 6)
         self.assertIn("branches: [main]", fs[0].fix_yaml)
 
+    def test_duplicate_ignores_skipped_pr_jobs_and_does_not_suggest_dropping_push(self):
+        # vuejs/core shape: PR run skips the heavy `test` job; only `release` runs in both
+        sha = "7" * 40
+        push = run(0, 6, event="push", branch="feat", sha=sha, jobs=[])
+        push.jobs = [job(push.id, 0, 5, name="test"), job(push.id, 0, 1, name="release")]
+        pr = run(0, 2, event="pull_request", branch="feat", sha=sha, pr=3, jobs=[])
+        pr.jobs = [job(pr.id, 0, 0, name="test", concl="skipped"), job(pr.id, 0, 1, name="release")]
+        data = Data("o/r", 30, runs=[push, pr])
+        fs = D.duplicate_triggers(data, FakeCtx(data, {CI: "on: [push, pull_request]\njobs:\n  test:\n    if: github.event_name == 'push'\n"}))
+        self.assertEqual(len(fs), 1)
+        self.assertEqual(fs[0].minutes, 1)           # only the duplicated release job, not the 5 min of tests
+        self.assertNotIn("branches: [main]", fs[0].fix_yaml)
+        self.assertIn("if:", fs[0].fix_yaml)
+        self.assertEqual(fs[0].confidence, "medium")
+
+    def test_no_duplicate_when_pr_run_only_skips(self):
+        sha = "8" * 40
+        push = run(0, 5, event="push", branch="feat", sha=sha)
+        pr = run(0, 0, event="pull_request", branch="feat", sha=sha, pr=3, jobs=[])
+        pr.jobs = [job(pr.id, 0, 0, concl="skipped")]
+        data = Data("o/r", 30, runs=[push, pr])
+        self.assertEqual(D.duplicate_triggers(data, FakeCtx(data)), [])
+
     def test_duplicates_not_flagged_for_default_branch_pushes(self):
         sha = "9" * 40
         data = Data("o/r", 30, runs=[run(0, 6, event="push", branch="main", sha=sha),

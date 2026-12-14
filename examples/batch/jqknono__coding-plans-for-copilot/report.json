@@ -1,0 +1,71 @@
+{
+  "repo": "jqknono/coding-plans-for-copilot",
+  "days": 30,
+  "generated": "2026-12-14T05:27:43+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 337,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    },
+    "estimated": {
+      "minutes": 5.4,
+      "cost_usd_estimate": 0.03
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'deploy'",
+      "workflow": ".github/workflows/deploy-pages.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'deploy' failed and then passed without code changes; usually failing in step 'Deploy to GitHub Pages'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/deploy-pages.yml, job 'deploy': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Deploy to GitHub Pages\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/create-version-tag.yml'",
+      "workflow": ".github/workflows/create-version-tag.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 2.7,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 74,
+      "evidence": [
+        "74 executions of 1 setup/install step(s) took 4 min in total: actions/setup-node without `cache`"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/create-version-tag.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/publish-marketplace.yml'",
+      "workflow": ".github/workflows/publish-marketplace.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 2.7,
+      "cost_usd_estimate": 0.02,
+      "occurrences": 74,
+      "evidence": [
+        "74 executions of 1 setup/install step(s) took 4 min in total: actions/setup-node without `cache`"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/publish-marketplace.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
+    }
+  ]
+}

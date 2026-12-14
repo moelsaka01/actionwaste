@@ -1,0 +1,188 @@
+{
+  "repo": "hpoenixf/open-etf-agent",
+  "days": 30,
+  "generated": "2026-12-14T05:25:53+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 1103,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 42,
+      "cost_usd_estimate": 0.25
+    },
+    "estimated": {
+      "minutes": 215.3,
+      "cost_usd_estimate": 2.1
+    }
+  },
+  "findings": [
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'Verify'",
+      "workflow": ".github/workflows/verify.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 23,
+      "cost_usd_estimate": 0.14,
+      "occurrences": 3,
+      "evidence": [
+        "run #49217757047 (pull_request on 219) was still running when a newer push started run #49218075531",
+        "run #49218075531 (pull_request on 219) was still running when a newer push started run #49218285522",
+        "run #49184326309 (pull_request on wip/dot-v120-responses-governance-integration) was still running when a newer push started run #49185147884"
+      ],
+      "explanation": "3 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/verify.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Runtime tests'",
+      "workflow": ".github/workflows/verify.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 10,
+      "cost_usd_estimate": 0.06,
+      "occurrences": 5,
+      "evidence": [
+        "5 commit(s) where 'Runtime tests' failed and then passed without code changes; usually failing in step 'Run one isolated runtime shard'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/verify.yml, job 'Runtime tests': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Run one isolated runtime shard\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "superseded",
+      "title": "Superseded runs in 'PostgreSQL runtime qualification'",
+      "workflow": ".github/workflows/postgres-runtime.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 9,
+      "cost_usd_estimate": 0.05,
+      "occurrences": 4,
+      "evidence": [
+        "run #49216498837 (pull_request on 219) was still running when a newer push started run #49216934024",
+        "run #49216934024 (pull_request on 219) was still running when a newer push started run #49217399261",
+        "run #49217399261 (pull_request on 219) was still running when a newer push started run #49217757168",
+        "run #49217757168 (pull_request on 219) was still running when a newer push started run #49218075555"
+      ],
+      "explanation": "4 runs kept running after a newer push to the same branch/PR had already started the same workflow. A concurrency group cancels the older run. Default-branch pushes are excluded from the savings on purpose.",
+      "fix_yaml": "# add at the top level of .github/workflows/postgres-runtime.yml\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}\n"
+    },
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'publish'",
+      "workflow": ".github/workflows/release.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'publish' failed and then passed without code changes; usually failing in step 'Verify owner merge and publish once'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/release.yml, job 'publish': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Verify owner merge and publish once\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    },
+    {
+      "kind": "paths",
+      "title": "Runs on changes that can't affect 'Verify'",
+      "workflow": ".github/workflows/verify.yml",
+      "category": "estimated",
+      "heuristic": true,
+      "confidence": "medium",
+      "minutes_saved": 58,
+      "cost_usd_estimate": 0.35,
+      "occurrences": 3,
+      "evidence": [
+        "3 of 15 runs with known changed files touched only docs/media files, e.g. README.md, README.zh-CN.md, docs/plan/engineering-lab-roadmap.md, docs/plan/engineering-lab-roadmap.zh-CN.md"
+      ],
+      "explanation": "HEURISTIC. These runs changed only documentation/media files. Review before applying: if this workflow builds docs, checks links, or a required status check depends on it, a `paths-ignore` filter will leave the check pending on docs-only PRs.",
+      "fix_yaml": "# add under the push / pull_request triggers in .github/workflows/verify.yml\non:\n  push:\n    paths-ignore:\n      - '**.md'\n      - 'docs/**'\n  pull_request:\n    paths-ignore:\n      - '**.md'\n      - 'docs/**'\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/postgres-jaeger.yml'",
+      "workflow": ".github/workflows/postgres-jaeger.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 35.1,
+      "cost_usd_estimate": 0.37,
+      "occurrences": 809,
+      "evidence": [
+        "809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/postgres-jaeger.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/postgres-runtime.yml'",
+      "workflow": ".github/workflows/postgres-runtime.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 35.1,
+      "cost_usd_estimate": 0.37,
+      "occurrences": 809,
+      "evidence": [
+        "809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/postgres-runtime.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/verify.yml'",
+      "workflow": ".github/workflows/verify.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 35.1,
+      "cost_usd_estimate": 0.37,
+      "occurrences": 809,
+      "evidence": [
+        "809 executions of 2 setup/install step(s) took 50 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/verify.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/postgres-account.yml'",
+      "workflow": ".github/workflows/postgres-account.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 26.1,
+      "cost_usd_estimate": 0.32,
+      "occurrences": 461,
+      "evidence": [
+        "461 executions of 2 setup/install step(s) took 37 min in total: actions/setup-node without `cache`; `npm ci --ignore-scripts --no-audit --no-` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/postgres-account.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    },
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/quickstart.yml'",
+      "workflow": ".github/workflows/quickstart.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 25.9,
+      "cost_usd_estimate": 0.32,
+      "occurrences": 454,
+      "evidence": [
+        "454 executions of 1 setup/install step(s) took 37 min in total: actions/setup-node without `cache`"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/quickstart.yml\n- uses: actions/setup-node@v4\n  with:\n    node-version: <keep your version>\n    cache: npm   # or yarn / pnpm\n"
+    }
+  ]
+}

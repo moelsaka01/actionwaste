@@ -1,0 +1,39 @@
+{
+  "repo": "FinAegis/core-banking-prototype-laravel",
+  "days": 30,
+  "generated": "2026-12-14T06:11:49+00:00",
+  "private_repo": false,
+  "runs_analysed": 98,
+  "total_billable_minutes": 2895,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    },
+    "estimated": {
+      "minutes": 7.4,
+      "cost_usd_estimate": 0.04
+    }
+  },
+  "findings": [
+    {
+      "kind": "no-cache",
+      "title": "Dependency setup without a cache in '.github/workflows/php-next-preview.yml'",
+      "workflow": ".github/workflows/php-next-preview.yml",
+      "category": "estimated",
+      "heuristic": false,
+      "confidence": "medium",
+      "minutes_saved": 7.4,
+      "cost_usd_estimate": 0.04,
+      "occurrences": 48,
+      "evidence": [
+        "48 executions of 1 setup/install step(s) took 11 min in total: `composer install --prefer-dist --no-prog` with no dependency cache"
+      ],
+      "explanation": "Estimate: a warm cache typically removes about 70% of dependency-install time (an assumption, not a measurement). Add the cache option shown below to the matching step.",
+      "fix_yaml": "# in .github/workflows/php-next-preview.yml\n- uses: actions/cache@v4\n  with:\n    path: <package cache dir, e.g. ~/.npm or ~/.cache/pip>\n    key: ${{ runner.os }}-deps-${{ hashFiles('**/<lockfile>') }}\n    restore-keys: |\n      ${{ runner.os }}-deps-\n"
+    }
+  ]
+}

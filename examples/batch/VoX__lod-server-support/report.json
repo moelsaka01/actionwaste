@@ -1,0 +1,39 @@
+{
+  "repo": "VoX/lod-server-support",
+  "days": 30,
+  "generated": "2026-12-14T05:37:51+00:00",
+  "private_repo": false,
+  "runs_analysed": 100,
+  "total_billable_minutes": 457,
+  "pricing_source": "live from https://docs.github.com/en/billing/reference/actions-runner-pricing (cached today)",
+  "disclaimer": "All dollar figures are ESTIMATES at GitHub's published per-minute rates for hosted runners (each job rounded up to whole minutes). Savings marked 'estimated' rest on stated assumptions.",
+  "warnings": [],
+  "totals": {
+    "observed": {
+      "minutes": 1,
+      "cost_usd_estimate": 0.01
+    },
+    "estimated": {
+      "minutes": 0,
+      "cost_usd_estimate": 0
+    }
+  },
+  "findings": [
+    {
+      "kind": "flaky",
+      "title": "Flaky job 'Client GameTests'",
+      "workflow": ".github/workflows/build.yml",
+      "category": "observed",
+      "heuristic": false,
+      "confidence": "high",
+      "minutes_saved": 1,
+      "cost_usd_estimate": 0.01,
+      "occurrences": 1,
+      "evidence": [
+        "1 commit(s) where 'Client GameTests' failed and then passed without code changes; usually failing in step 'Tier 3 client gametests'"
+      ],
+      "explanation": "These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap (and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.",
+      "fix_yaml": "# in .github/workflows/build.yml, job 'Client GameTests': wrap the unstable step (stop-gap, then fix the root cause)\n- name: Tier 3 client gametests\n  uses: nick-fields/retry@v3\n  with:\n    timeout_minutes: 10\n    max_attempts: 2\n    command: <the command from the original step>\n"
+    }
+  ]
+}

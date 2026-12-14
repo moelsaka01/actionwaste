@@ -203,3 +203,37 @@ A default run now omits them.
 | 38 | superseded | krystianokris/aura-domu | real | three PR runs started within a minute of each other, each superseding the previous; concurrency fix is sound (4 min claimed is generous for sub-minute jobs) |
 | 39 | superseded | hpoenixf/open-etf-agent | real | consecutive pushes to one PR branch while the earlier 5-6 min Postgres run was still running |
 | 40 | superseded | hpoenixf/open-etf-agent | real | consecutive pushes to one PR branch while earlier 8-job runs were still running |
+
+## Fixed after round 2 (no new precision claim)
+
+Three of the "found after" items touched detectors that are on by default, so they were fixed. Each has a regression test (`FixedAfterRound2` in `tests/test_actionwaste.py`;
+five of the six tests fail on the old code, the sixth guards against over-fixing).
+
+| # | Found-after item (round-2 sample) | Fix |
+|---|---|---|
+| 1 | Retry advice on publish, release and deploy steps (sample 6) | A flaky job whose name or failing step contains `publish`, `release` or `deploy` is reported as **"Flaky job '...': investigate"** with **no fix**. Its minutes still count as observed waste. |
+| 2 | A gate job flagged as flaky because an upstream job failed (sample 9) | A failed job is skipped as a flaky candidate when a differently-named job in the same run attempt had already failed before it started. Matrix legs of the same job never count as upstream of each other, so a late-starting leg is not mistaken for a gate. |
+| 3 | Superseded-run savings overstated for short jobs (sample 38) | Savings are now the real billed difference: the job's billed minutes minus what it would have billed if cancelled when the newer run started (rounded up per job, as GitHub does). Jobs saving under 1 minute are dropped, and a pair of runs with no job over that bar is not counted or listed as evidence. |
+
+**These fixes have not been re-measured.** The 60% overall and about 76% default-on figures describe the tool *before* them; they are not a claim about the tool after them. The `examples/batch/` reports were also generated before them.
+
+## v2 plans (not done for v1)
+
+The two experimental detectors (off by default, `--include-experimental`) stay as they are for v1. Their found-after items, plus two default-on items that are not fixed yet, are the plan for v2. Any v2 release should re-measure on a fresh seeded sample.
+
+**Missing dependency cache**
+- Check that the repo actually has a lockfile before suggesting `cache: npm` (and the right manager, and `cache-dependency-path` for lockfiles in subfolders).
+- Respect explicit opt-outs (`enable-cache: false`, `package-manager-cache: false`).
+- Only flag a `setup-*` step when an install for the *same ecosystem* appears in the workflow, and base the savings on that install step.
+- Allow for projects where uncached installs are the thing under test (for example a package manager's own test suite).
+
+**Cache never read**
+- Ignore cache families that other actions manage (`node-cache-*` from `actions/setup-node`, `codeql-trap-*` from CodeQL, and the `setup-*` and BuildKit prefixes already skipped).
+- Skip workflows that already use a lockfile-hash key with `restore-keys`.
+- Find a way to tell write-once marker caches from real misses.
+
+**Default-on, not fixed yet**
+- Paths filters: also treat repos whose product is documentation, steps named "documentation", and state-dependent workflows (such as merge-conflict labelers) as docs-sensitive.
+- Duplicate runs: do not flag cheap status-gate jobs that report required checks on each event.
+
+**Inherent:** the 100-run window moves as repos run CI, so a re-run differs at the edges.

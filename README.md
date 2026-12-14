@@ -1,12 +1,44 @@
 # actionwaste
 
-Find wasted GitHub Actions minutes in a repo's CI history, and get a **ready-to-paste YAML fix** for each one.
+**Find the GitHub Actions minutes your CI wastes, and get the YAML to fix each one. Free, local, built on the `gh` CLI.**
 
-```
-actionwaste owner/repo --days 30
+![A real actionwaste run on vuejs/core: summary, one finding, and the YAML fix](docs/demo.gif)
+
+*A real run (20 seconds) on a well-run open-source project. [Static screenshot](docs/demo.png).*
+
+## Quick start
+
+You need Python 3.11+ and the [GitHub CLI](https://cli.github.com/), logged in once with `gh auth login`.
+
+```powershell
+git clone https://github.com/moelsaka01/actionwaste
+cd actionwaste
+python -m actionwaste owner/repo --days 30
 ```
 
-It is free, runs locally, and has no dependencies beyond Python 3.11+ and the [GitHub CLI](https://cli.github.com/) (`gh`). All GitHub access goes through `gh api`, so it uses your existing `gh auth login`. actionwaste never reads, prints, or stores your token.
+Add `--out reports/` for a Markdown report and JSON, or `--json` for JSON on stdout. All GitHub access goes through `gh api` with read-only requests, so it uses your existing login.
+actionwaste never reads, prints or stores your token, and it never writes to a repository.
+
+## How much can you trust it?
+
+We hand-checked our own tool's findings against the raw run data, in seeded, stratified samples, and fixed what we found.
+Here is the measured precision of the checks that run by default (second sample: 40 findings, 95% Wilson intervals):
+
+| Check | Real / sampled | Precision | 95% interval |
+|---|---:|---:|---|
+| Superseded runs (`concurrency` fix) | 4 / 4 | 100% | 51% to 100% |
+| Duplicate push + pull_request runs | 6 / 7 | 86% | 49% to 97% |
+| Flaky jobs (failed, then passed on the same commit) | 7 / 9 | 78% | 45% to 94% |
+| Paths filters (heuristic) | 5 / 8 | 62% | 31% to 86% |
+
+Weighted by how often each check fires, that is about **76%** for the default-on checks. Overall, across all checks including the two that are now opt-in, the tool went from
+**40%** (first sample, before fixes) to **60%** (second sample, after seven bug fixes). The two weakest checks (missing dependency cache, 25%; cache never read, 0%) are
+**off by default** behind `--include-experimental`.
+
+Read these numbers with care: each row has only 4 to 9 samples, so the intervals are wide; "real" means the waste happened and the suggested fix is sound; and three
+fixes were made *after* this measurement and have not been re-measured. Method, definitions, all 65 verdicts and the bugs we found: [examples/PRECISION.md](examples/PRECISION.md).
+
+**What it will not do:** make a big claim about savings. On 40 public repos the median waste was **0.19%** of billable minutes. Most pipelines are fine; this is for finding the few things that are not.
 
 ## Where this helps
 

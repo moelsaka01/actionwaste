@@ -1,0 +1,17 @@
+actionwaste: vuejs/core  (last 30 days, 97 runs, 230 billable min)
+
+note: Not run by default: missing-dependency-cache check (measured precision 25%); cache-never-read check (measured precision 0%). Enable with --include-experimental.
+Observed waste :        9 min  ~$0.05 (estimate)
+Est. potential :        0 min  ~$0.00 (estimate, assumption-based)
+
+1. Duplicate push + pull_request runs in 'ci'  [observed]
+   saves ~9 min (~$0.05 est.)  in .github/workflows/ci.yml
+   commit 5fef508 on 'perf/vapor-create-for': continuous-release ran in push run #49246532916 and again in pull_request run #49246647166
+   fix:
+     # in .github/workflows/ci.yml, on each duplicated job (continuous-release):
+     jobs:
+       <job>:
+         # run on push for in-repo branches; on pull_request only for forks
+         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+
+Costs are estimates at GitHub's published hosted-runner rates. Full YAML + evidence: use --out for the Markdown report.

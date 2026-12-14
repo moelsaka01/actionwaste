@@ -24,6 +24,7 @@ class Finding:
     evidence: list = field(default_factory=list)
     count: int = 0
     meta: dict = field(default_factory=dict)
+    investigate: bool = False          # observed waste with no safe automatic fix: look into it, nothing to paste
     suggestion: bool = False           # measured precision below the bar (or unmeasured): review before applying
 
     @property
@@ -60,16 +61,23 @@ def superseded_runs(data: Data, ctx: Context):
             newer = next((n for n in runs[i + 1:] if n.sha != r.sha and n.created < r.updated and n.minutes > 0), None)  # the newer run must really have run
             if not newer:
                 continue
+            saved_jobs = []
+            for j in r.jobs:
+                if j.minutes and j.started and j.completed and newer.created < j.completed:
+                    # cancelling at newer.created would have billed only the time elapsed so far (rounded up per job)
+                    elapsed = max(0.0, (newer.created - j.started).total_seconds())
+                    saved = j.minutes - billed_minutes(elapsed)
+                    if saved >= 1:                      # never report under 1 minute saved per job
+                        saved_jobs.append((j, saved))
+            if not saved_jobs:
+                continue
             f = per_wf[path]
             if f is None:
                 f = per_wf[path] = Finding(
                     kind="superseded", workflow=path,
                     title=f"Superseded runs in '{_wf_name(runs)}'", fix_yaml="", explanation="")
-            for j in r.jobs:
-                if j.minutes and j.completed and newer.created < j.completed:
-                    start = max(j.started, newer.created) if j.started else newer.created
-                    saved = billed_minutes((j.completed - start).total_seconds())
-                    f.add(("job", j.id), min(saved, j.minutes), j.sku)
+            for j, saved in saved_jobs:
+                f.add(("job", j.id), saved, j.sku)
             f.count += 1
             if len(f.evidence) < 4:
                 f.evidence.append(f"run #{r.id} ({r.event} on {ref}) was still running when a newer push started run #{newer.id}")
@@ -92,12 +100,29 @@ def superseded_runs(data: Data, ctx: Context):
 
 
 # ------------------------------------------------------------------- flaky
+RISKY_RE = re.compile(r"publish|release|deploy", re.I)   # steps that must never be retried automatically
+
+
+def _failed_after_upstream(run, job) -> bool:
+    """True when another job of the same run attempt had already failed by the time ``job`` started.
+
+    Legs of the same matrix job (same base name) never count as upstream of each other; a gate that `needs:` the failed job does.
+    """
+    if not job.started:
+        return False
+    return any(k.id != job.id and k.base_name != job.base_name and k.attempt == job.attempt
+               and k.conclusion == "failure" and k.completed
+               and (job.started - k.completed).total_seconds() >= -2 for k in run.jobs)
+
+
 def flaky_jobs(data: Data, ctx: Context):
     """A job that failed and later passed for the same commit (rerun or re-triggered)."""
     by_key = defaultdict(list)
     for r in data.runs:
         for j in r.jobs:
             if j.conclusion in ("failure", "success"):
+                if j.conclusion == "failure" and _failed_after_upstream(r, j):
+                    continue   # a gate/aggregator that failed because something upstream failed is not itself flaky
                 by_key[(r.path, r.sha, j.name)].append((r.id, j.attempt, r, j))
     per = defaultdict(lambda: defaultdict(lambda: {"fails": [], "steps": defaultdict(int)}))
     for (path, sha, job), items in by_key.items():
@@ -130,6 +155,16 @@ def flaky_jobs(data: Data, ctx: Context):
                 continue
             f.evidence = [f"{len(shas)} commit(s) where '{job}' failed and then passed without code changes" +
                           (f"; usually failing in step '{step}'" if step else "")]
+            if RISKY_RE.search(job) or (step and RISKY_RE.search(step)):
+                f.investigate = True
+                f.title = f"Flaky job '{job}': investigate"
+                f.explanation = ("This job failed and later passed for the same commit, and it publishes, releases or deploys. "
+                                 "Retrying such steps automatically can publish or deploy twice, so no retry is suggested. "
+                                 "Find out why it failed (credentials, registry or network errors, ordering with other jobs) "
+                                 "and make the step safe to repeat before considering any retry.")
+                f.fix_yaml = ""
+                out.append(f)
+                continue
             f.explanation = ("These failures were wasted runs: the same commit passed later. Retry the unstable step as a stop-gap "
                              "(and fix or quarantine the underlying test); this keeps the job from needing a manual rerun.")
             target = step or "<the failing step>"

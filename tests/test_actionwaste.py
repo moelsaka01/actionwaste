@@ -338,6 +338,92 @@ class Policy(unittest.TestCase):
         self.assertIsNone(D.skipped_note(True))
 
 
+class FixedAfterRound2(unittest.TestCase):
+    """Fixes made after the round-2 precision check (examples/PRECISION.md). No new precision claim is attached to them."""
+
+    def _flaky_pair(self, name, failing_step, sha):
+        r1 = run(0, 6, sha=sha, concl="failure", jobs=[])
+        r1.jobs = [job(r1.id, 0, 4, name=name, concl="failure",
+                       steps=[Step(failing_step, "failure", T0, T0 + timedelta(minutes=3))])]
+        r2 = run(10, 6, sha=sha)
+        r2.jobs = [job(r2.id, 10, 4, name=name)]
+        return Data("o/r", 30, runs=[r1, r2])
+
+    def test_publish_release_deploy_flakes_are_investigate_with_no_retry(self):
+        cases = [("build", "Publish to npm"), ("Release", "Run semantic-release"), ("pages", "Deploy to GitHub Pages"),
+                 ("deploy", "Run script")]
+        for i, (jobname, step) in enumerate(cases):
+            data = self._flaky_pair(jobname, step, f"{i:040x}")
+            fs = D.flaky_jobs(data, FakeCtx(data))
+            self.assertEqual(len(fs), 1, (jobname, step))
+            f = fs[0]
+            self.assertTrue(f.investigate)
+            self.assertEqual(f.fix_yaml, "")
+            self.assertNotIn("retry", (f.fix_yaml + f.explanation.split("so no retry")[0]).lower().replace("retrying", ""))
+            self.assertGreater(f.minutes, 0)                      # the waste is still counted
+            from actionwaste.report import to_markdown, to_terminal
+            pricing = Pricing(dict(FALLBACK_RATES), "t")
+            md, term = to_markdown(data, fs, pricing), to_terminal(data, fs, pricing)
+            self.assertIn("No fix suggested: investigate", md)
+            self.assertNotIn("nick-fields/retry", md + term)
+            self.assertIn("investigate", term)
+
+    def test_ordinary_flaky_steps_still_get_the_retry_stopgap(self):
+        data = self._flaky_pair("tests", "Run unit tests", "ab" * 20)
+        f = D.flaky_jobs(data, FakeCtx(data))[0]
+        self.assertFalse(f.investigate)
+        self.assertIn("nick-fields/retry", f.fix_yaml)
+
+    def test_gate_job_that_failed_after_an_upstream_failure_is_not_flaky(self):
+        sha = "cd" * 20
+        r = run(0, 12, sha=sha, jobs=[])
+        r.jobs = [
+            job(r.id, 0, 5, name="tests", concl="failure", attempt=1),                    # upstream, ends at minute 5
+            job(r.id, 5, 0.2, name="All tests pass", concl="failure", attempt=1),         # gate starts after it, fails
+            job(r.id, 7, 5, name="tests", attempt=2),
+            job(r.id, 12, 0.2, name="All tests pass", attempt=2),
+        ]
+        data = Data("o/r", 30, runs=[r])
+        fs = D.flaky_jobs(data, FakeCtx(data))
+        self.assertEqual([f.title for f in fs], ["Flaky job 'tests'"])
+
+    def test_late_starting_matrix_leg_is_not_mistaken_for_a_gate(self):
+        sha = "ef" * 20
+        r = run(0, 12, sha=sha, jobs=[])
+        r.jobs = [job(r.id, 0, 3, name="test (a)", concl="failure"), job(r.id, 4, 3, name="test (b)", concl="failure"),
+                  job(r.id, 8, 3, name="test (a)", attempt=2), job(r.id, 8, 3, name="test (b)", attempt=2)]
+        data = Data("o/r", 30, runs=[r])
+        self.assertEqual(sorted(f.title for f in D.flaky_jobs(data, FakeCtx(data))),
+                         ["Flaky job 'test (a)'", "Flaky job 'test (b)'"])
+
+    def test_superseded_savings_under_one_minute_per_job_are_not_reported(self):
+        # 0.8-minute job cancelled after 0.3 minutes is still billed one whole minute: nothing saved
+        a = run(0, 1, sha="1a" * 20, jobs=[])
+        a.jobs = [job(a.id, 0, 0.8)]
+        b = run(0.3, 1, sha="1b" * 20)
+        data = Data("o/r", 30, runs=[a, b])
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+        # 3-minute job cancelled after 2.5 minutes still bills 3 minutes: nothing saved
+        c = run(100, 3, sha="1c" * 20, jobs=[])
+        c.jobs = [job(c.id, 100, 3)]
+        d = run(102.5, 3, sha="1d" * 20)
+        data = Data("o/r", 30, runs=[c, d])
+        self.assertEqual(D.superseded_runs(data, FakeCtx(data)), [])
+
+    def test_superseded_counts_the_real_billed_difference_and_keeps_evidence_honest(self):
+        a = run(0, 10, sha="2a" * 20)             # 10 billed minutes, cancelled at minute 3 => 3 billed, 7 saved
+        b = run(3, 10, sha="2b" * 20)
+        small = run(200, 0.5, sha="2c" * 20, jobs=[])     # sub-minute overlap in the same workflow
+        small.jobs = [job(small.id, 200, 0.5)]
+        small2 = run(200.2, 1, sha="2d" * 20)
+        data = Data("o/r", 30, runs=[a, b, small, small2])
+        fs = D.superseded_runs(data, FakeCtx(data, {CI: "on: push\njobs: {}"}))
+        self.assertEqual(len(fs), 1)
+        self.assertEqual(fs[0].minutes, 7)
+        self.assertEqual(fs[0].count, 1)            # the sub-minute pair is not counted or listed as evidence
+        self.assertEqual(len(fs[0].evidence), 1)
+
+
 class Yaml(unittest.TestCase):
     def test_triggers_and_paths(self):
         self.assertEqual(Y.triggers("on: [push, pull_request]\njobs: {}"), {"push", "pull_request"})

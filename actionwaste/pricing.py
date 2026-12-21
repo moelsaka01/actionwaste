@@ -99,6 +99,20 @@ def load_pricing(offline: bool = False, cache_file: Path | None = None, fetch=No
     return Pricing(dict(FALLBACK_RATES), "pinned fallback (pricing page unavailable or unparseable)")
 
 
+SELF_HOSTED_LABEL = "self-hosted (not billed)"
+
+
+def os_family(sku: str) -> str:
+    """Human label for the runner type behind a billing SKU."""
+    if sku == "self_hosted":
+        return SELF_HOSTED_LABEL
+    if sku.startswith("actions_windows"):
+        return "Windows"
+    if sku.startswith("macos") or sku.startswith("actions_macos"):
+        return "macOS"
+    return "Linux"
+
+
 def sku_for_labels(labels: list[str]) -> str:
     """Map a job's runner labels to a billing SKU. Self-hosted runners are not billed."""
     ls = [l.lower() for l in labels or []]

@@ -424,6 +424,115 @@ class FixedAfterRound2(unittest.TestCase):
         self.assertEqual(len(fs[0].evidence), 1)
 
 
+class RankingAndRunnerOS(unittest.TestCase):
+    """Findings are ranked by estimated cost (per-OS rates), and the runner type is shown."""
+
+    PRICING = Pricing(dict(FALLBACK_RATES), "test")
+
+    @staticmethod
+    def finding(title, sku_minutes, category="observed"):
+        f = D.Finding(kind="superseded", title=title, workflow=CI, fix_yaml="x: 1", explanation="e", category=category)
+        for i, (sku, m) in enumerate(sku_minutes.items()):
+            f.add((title, i), m, sku)
+        return f
+
+    def order(self, findings, sort="cost"):
+        return [f.title for f in D.sort_findings(findings, self.PRICING, sort)]
+
+    def test_smaller_macos_finding_outranks_larger_linux_finding(self):
+        linux = self.finding("linux 100", {"actions_linux": 100})       # $0.60
+        mac = self.finding("macos 30", {"actions_macos": 30})           # $1.86
+        self.assertEqual(self.order([linux, mac]), ["macos 30", "linux 100"])
+
+    def test_sort_minutes_keeps_the_old_order(self):
+        linux = self.finding("linux 100", {"actions_linux": 100})
+        mac = self.finding("macos 30", {"actions_macos": 30})
+        self.assertEqual(self.order([mac, linux], "minutes"), ["linux 100", "macos 30"])
+
+    def test_observed_still_comes_before_estimated_and_ties_fall_back_to_minutes(self):
+        est_mac = self.finding("estimated macos", {"actions_macos": 100}, "estimated")
+        obs_linux = self.finding("observed linux", {"actions_linux": 5})
+        self.assertEqual(self.order([est_mac, obs_linux]), ["observed linux", "estimated macos"])
+        # equal cost (free runners at rate 0) -> more minutes first
+        free = Pricing({"actions_linux": 0.0}, "t")
+        a, b = self.finding("a 10", {"actions_linux": 10}), self.finding("b 20", {"actions_linux": 20})
+        self.assertEqual([f.title for f in D.sort_findings([a, b], free, "cost")], ["b 20", "a 10"])
+
+    def test_self_hosted_findings_rank_after_billed_ones_by_minutes(self):
+        tiny_billed = self.finding("billed 1 linux min", {"actions_linux": 1})
+        sh_big = self.finding("self-hosted 900", {"self_hosted": 900})
+        sh_small = self.finding("self-hosted 50", {"self_hosted": 50})
+        mac = self.finding("macos 10", {"actions_macos": 10})
+        got = self.order([sh_small, sh_big, tiny_billed, mac])
+        self.assertEqual(got, ["macos 10", "billed 1 linux min", "self-hosted 900", "self-hosted 50"])
+        self.assertEqual(self.PRICING.cost(sh_big.sku_minutes), 0)
+
+    def test_self_hosted_is_labelled_not_billed_in_both_reports(self):
+        from actionwaste.report import to_markdown, to_terminal
+        data = Data("o/r", 30, private=True)
+        f = self.finding("sh", {"self_hosted": 40})
+        md, term = to_markdown(data, [f], self.PRICING), to_terminal(data, [f], self.PRICING)
+        self.assertIn("self-hosted (not billed)", md)
+        self.assertIn("self-hosted (not billed)", term)
+        self.assertIn("(not billed)", md.split("| # |")[1])        # also in the table's cost cell
+
+    def test_public_repo_still_ranks_by_cost_if_private_and_says_so(self):
+        from actionwaste.report import PUBLIC_NOTE, to_markdown, to_terminal
+        data = Data("o/r", 30, private=False)
+        linux = self.finding("linux 100", {"actions_linux": 100})
+        mac = self.finding("macos 30", {"actions_macos": 30})
+        fs = D.sort_findings([linux, mac], self.PRICING)
+        self.assertEqual([f.title for f in fs], ["macos 30", "linux 100"])
+        md, term = to_markdown(data, fs, self.PRICING), to_terminal(data, fs, self.PRICING)
+        self.assertIn(PUBLIC_NOTE, md)
+        self.assertIn(PUBLIC_NOTE, term)
+        self.assertIn("$1.86", md)                                  # the "if private" cost, not $0
+        private = to_markdown(Data("o/r", 30, private=True), fs, self.PRICING)
+        self.assertNotIn(PUBLIC_NOTE, private)
+
+    def test_mixed_os_finding_shows_a_breakdown_in_reports_and_json(self):
+        from actionwaste.report import finding_dict, runner_text, to_markdown, to_terminal
+        f = self.finding("mixed", {"actions_linux": 12, "actions_macos": 30, "macos_xl": 2})
+        self.assertEqual(runner_text(f, self.PRICING), "macOS 32 min, Linux 12 min")
+        d = finding_dict(f, self.PRICING)
+        self.assertEqual(d["runner_os"], "macOS 32 min, Linux 12 min")
+        self.assertEqual([(r["os"], r["minutes"]) for r in d["runner_breakdown"]], [("macOS", 32.0), ("Linux", 12.0)])
+        self.assertAlmostEqual(d["runner_breakdown"][0]["cost_usd_estimate"], round(30 * 0.062 + 2 * 0.102, 2))
+        data = Data("o/r", 30, private=True)
+        self.assertIn("macOS 32 min, Linux 12 min", to_markdown(data, [f], self.PRICING))
+        self.assertIn("macOS 32 min, Linux 12 min", to_terminal(data, [f], self.PRICING))
+
+    def test_single_os_finding_shows_just_the_os_name(self):
+        from actionwaste.report import runner_text
+        for sku, label in [("actions_linux", "Linux"), ("actions_linux_arm", "Linux"), ("actions_windows", "Windows"),
+                           ("actions_macos", "macOS"), ("macos_l", "macOS"), ("self_hosted", "self-hosted (not billed)")]:
+            self.assertEqual(runner_text(self.finding("x", {sku: 3}), self.PRICING), label)
+
+    def test_end_to_end_run_all_ranks_a_macos_workflow_above_a_bigger_linux_one(self):
+        runs = []
+        for path, labels, mins in ((".github/workflows/linux.yml", ("ubuntu-latest",), 100),
+                                   (".github/workflows/mac.yml", ("macos-latest",), 30)):
+            rid_a, rid_b = nid(), nid()
+            a = run(0, mins, sha="a" * 40, path=path, jobs=[])
+            a.jobs = [job(a.id, 0, mins, labels=labels)]
+            b = run(1, mins, sha="b" * 40, path=path)
+            runs += [a, b]
+        data = Data("o/r", 30, runs=runs)
+        texts = {".github/workflows/linux.yml": "on: push\njobs: {}", ".github/workflows/mac.yml": "on: push\njobs: {}"}
+        by_cost = D.run_all(data, FakeCtx(data, texts), pricing=self.PRICING)
+        self.assertEqual([f.workflow for f in by_cost], [".github/workflows/mac.yml", ".github/workflows/linux.yml"])
+        by_minutes = D.run_all(data, FakeCtx(data, texts), pricing=self.PRICING, sort="minutes")
+        self.assertEqual([f.workflow for f in by_minutes], [".github/workflows/linux.yml", ".github/workflows/mac.yml"])
+
+    def test_json_records_the_sort_mode_and_cli_flag_defaults_to_cost(self):
+        from actionwaste.cli import build_parser
+        self.assertEqual(build_parser().parse_args(["o/r"]).sort, "cost")
+        self.assertEqual(build_parser().parse_args(["o/r", "--sort", "minutes"]).sort, "minutes")
+        data = Data("o/r", 30, private=True)
+        self.assertEqual(json.loads(to_json(data, [], self.PRICING))["sort"], "cost")
+        self.assertEqual(json.loads(to_json(data, [], self.PRICING, "minutes"))["sort"], "minutes")
+
+
 class Yaml(unittest.TestCase):
     def test_triggers_and_paths(self):
         self.assertEqual(Y.triggers("on: [push, pull_request]\njobs: {}"), {"push", "pull_request"})

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from . import yamlscan as y
 from .collect import Context, Data, billed_minutes, median
+from .pricing import FALLBACK_RATES, Pricing
 
 
 @dataclass
@@ -499,12 +500,26 @@ def skipped_note(include_experimental: bool) -> str | None:
             + ". Enable with --include-experimental.")
 
 
-def run_all(data: Data, ctx: Context, include_experimental: bool = False):
+def is_self_hosted_only(f: Finding) -> bool:
+    return bool(f.sku_minutes) and all(sku == "self_hosted" for sku in f.sku_minutes)
+
+
+def sort_findings(findings, pricing: Pricing, sort: str = "cost"):
+    """Order findings. ``cost`` (default): observed before estimated, then estimated cost descending
+    (minutes break ties), with self-hosted-only findings (cost $0, but they still burn time and queue
+    capacity) after the billed ones, ranked by minutes. ``minutes``: observed before estimated, then minutes."""
+    if sort == "minutes":
+        return sorted(findings, key=lambda f: (f.category != "observed", -f.minutes))
+    return sorted(findings, key=lambda f: (f.category != "observed", is_self_hosted_only(f),
+                                           -pricing.cost(f.sku_minutes), -f.minutes))
+
+
+def run_all(data: Data, ctx: Context, include_experimental: bool = False,
+            pricing: Pricing | None = None, sort: str = "cost"):
     findings = []
     for d in (ALL if include_experimental else DEFAULT):
         findings.extend(d(data, ctx))
     for f in findings:
         if f.kind in EXPERIMENTAL or f.kind in SUGGESTION_ONLY:
             f.suggestion = True
-    findings.sort(key=lambda f: (f.category != "observed", -f.minutes))
-    return findings
+    return sort_findings(findings, pricing or Pricing(dict(FALLBACK_RATES), "pinned"), sort)

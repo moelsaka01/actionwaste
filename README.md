@@ -21,7 +21,7 @@ actionwaste never reads, prints or stores your token, and it never writes to a r
 
 ## How much can you trust it?
 
-We hand-checked our own tool's findings against the raw run data, in seeded, stratified samples, and fixed what we found.
+I hand-checked my own tool's findings against the raw run data, in seeded, stratified samples, and fixed what I found.
 Here is the measured precision of the checks that run by default (second sample: 40 findings, 95% Wilson intervals):
 
 | Check | Real / sampled | Precision | 95% interval |
@@ -36,13 +36,13 @@ Weighted by how often each check fires, that is about **76%** for the default-on
 **off by default** behind `--include-experimental`.
 
 Read these numbers with care: each row has only 4 to 9 samples, so the intervals are wide; "real" means the waste happened and the suggested fix is sound; and three
-fixes were made *after* this measurement and have not been re-measured. Method, definitions, all 65 verdicts and the bugs we found: [examples/PRECISION.md](examples/PRECISION.md).
+fixes were made *after* this measurement and have not been re-measured. Method, definitions, all 65 verdicts and the bugs I found: [examples/PRECISION.md](examples/PRECISION.md).
 
 **What it will not do:** make a big claim about savings. On 40 public repos the median waste was **0.19%** of billable minutes. Most pipelines are fine; this is for finding the few things that are not.
 
 ## Known limits
 
-Two checks that run by default have known weak spots (found in our own hand check, [examples/PRECISION.md](examples/PRECISION.md)). Treat their findings as leads to read, not changes to apply blindly.
+Two checks that run by default have known weak spots (found in my own hand check, [examples/PRECISION.md](examples/PRECISION.md)). Treat their findings as leads to read, not changes to apply blindly.
 
 - **Docs-only path changes (`paths` finding).** The check guesses that a workflow does not need to run for changes to docs, images or similar files. It can be wrong when the documentation *is* the product (a docs-site build or publish), when a step validates documentation under a name the check does not recognise, or when a workflow depends on repository state (for example a merge-conflict labeler). It is labelled heuristic with a confidence level, and 3 of 8 sampled findings were false positives.
 - **Duplicate status-gate jobs (`duplicate` finding).** Cheap "gate" or aggregator jobs that report a required check on both `push` and `pull_request` are sometimes deliberate, but can be flagged as duplicates. The finding says when it may be intentional; check whether a branch-protection rule needs the job on both events before limiting a trigger.
@@ -60,7 +60,7 @@ the dollar figures are only "what this would cost privately". Where billing is r
 
 Self-hosted runner minutes are not billed by GitHub, but the same waste still costs you machine time and queueing.
 
-On 40 public repos we found waste in 25, but a median of only 0.19% of minutes: most pipelines are not wasteful, and the value is in the few that are
+On 40 public repos I found waste in 25, but a median of only 0.19% of minutes: most pipelines are not wasteful, and the value is in the few that are
 (see `examples/README.md`). Treat every finding as a lead to check, not a verdict. Measured precision (hand-checked, seeded samples; `examples/PRECISION.md`):
 60% overall after the first round of fixes (24 of 40; 95% interval 45% to 74%), about 76% for the checks that run by default.
 
@@ -79,6 +79,12 @@ Every finding states the minutes it would have saved and gives YAML you can past
 | **Very slow steps** (labelled "suggestion"; Docker builds without layer cache, full checkouts; steps with no minute-reducing fix, such as plain test steps, are deliberately not listed) | estimated, low confidence | `cache-from: type=gha` / shallow checkout |
 
 "Observed" means the minutes come straight from recorded runs. "Estimated" rests on an assumption that the report states (for example, a warm cache removes about 70% of install time).
+
+### How findings are ranked
+
+Findings are ranked by **estimated cost**, highest first, using GitHub's per-minute rate for each runner type, so 30 wasted macOS minutes (about $1.86) rank above 100 wasted Linux minutes (about $0.60). Observed findings still come before estimated ones. Self-hosted runners cost $0, but their minutes still burn time and queue capacity, so those findings are listed after the billed ones, ranked by minutes, and labelled "self-hosted (not billed)". On a public repository, where standard runners are free, ranking uses the cost the same usage would have on a private repository.
+
+Each finding shows its runner type (Linux, Windows, macOS or self-hosted), with a per-type breakdown when it spans several (for example "macOS 30 min, Linux 12 min"); the JSON has the same under `runner_os` and `runner_breakdown`. `--sort minutes` restores ranking by minutes.
 
 ### The `paths` finding is a heuristic
 
@@ -100,6 +106,7 @@ Options:
 | `--days N` | look-back window (default 30) |
 | `--max-runs N` | cap on completed runs analysed (default 300) |
 | `--max-commit-lookups N` | cap on commit/PR file lookups used by the `paths` check (default 120) |
+| `--sort cost\|minutes` | rank findings by estimated cost (default) or by minutes saved |
 | `--include-experimental` | also run the checks whose measured precision is under 60% (missing dependency cache, cache never read); their findings are labelled "suggestion, review before applying" |
 | `--json` | print the full report as JSON |
 | `--out DIR` | write `report.md` and `report.json` into `DIR` |

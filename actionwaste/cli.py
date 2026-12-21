@@ -22,6 +22,8 @@ def build_parser():
     p.add_argument("--max-wait", type=int, default=900, help="longest rate-limit wait in seconds before stopping with a partial result (default 900)")
     p.add_argument("--include-experimental", action="store_true",
                    help="also run checks whose measured precision is under 60%% (missing dependency cache, cache never read)")
+    p.add_argument("--sort", choices=("cost", "minutes"), default="cost",
+                   help="rank findings by estimated cost (default; uses per-OS rates, self-hosted last) or by minutes")
     p.add_argument("--json", action="store_true", help="print the report as JSON on stdout")
     p.add_argument("--out", metavar="DIR", help="write report.md and report.json into DIR")
     p.add_argument("--no-cache", action="store_true", help="do not use the on-disk API cache")
@@ -51,17 +53,17 @@ def main(argv=None) -> int:
         note = skipped_note(args.include_experimental)
         if note:
             data.notes.append(note)
-        findings = run_all(data, ctx, args.include_experimental)
+        findings = run_all(data, ctx, args.include_experimental, pricing, args.sort)
     except ApiError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     if args.out:
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
-        (out / "report.md").write_text(to_markdown(data, findings, pricing), encoding="utf-8")
-        (out / "report.json").write_text(to_json(data, findings, pricing), encoding="utf-8")
+        (out / "report.md").write_text(to_markdown(data, findings, pricing, args.sort), encoding="utf-8")
+        (out / "report.json").write_text(to_json(data, findings, pricing, args.sort), encoding="utf-8")
         log(f"Wrote {out / 'report.md'} and {out / 'report.json'}")
-    print(to_json(data, findings, pricing) if args.json else to_terminal(data, findings, pricing))
+    print(to_json(data, findings, pricing, args.sort) if args.json else to_terminal(data, findings, pricing, args.sort))
     return 0
 
 
